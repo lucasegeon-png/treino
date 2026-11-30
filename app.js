@@ -635,11 +635,11 @@ function chartSVG(pts){
   if (pts.length < 2) return `<div class="empty" style="padding:18px">O gráfico aparece a partir do 2º treino.</div>`;
   const W=340,H=170,p=18, mx=Math.max(...pts.map(q=>q.v)), mn=Math.min(...pts.map(q=>q.v)), rg=(mx-mn)||1;
   const xy = pts.map((q,i) => [p+i*(W-2*p)/(pts.length-1), H-p-(q.v-mn)/rg*(H-2*p)]), line = xy.map(a => a.join(",")).join(" ");
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00e5ff" stop-opacity=".3"/><stop offset="1" stop-color="#00e5ff" stop-opacity="0"/></linearGradient></defs>
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a7c59" stop-opacity=".3"/><stop offset="1" stop-color="#4a7c59" stop-opacity="0"/></linearGradient></defs>
     <polygon fill="url(#gf)" points="${xy[0][0]},${H-p} ${line} ${xy[xy.length-1][0]},${H-p}"/>
-    <polyline fill="none" stroke="#00e5ff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${line}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0"/>
-    ${xy.map((a,i) => `<circle cx="${a[0]}" cy="${a[1]}" r="${i===xy.length-1?5:3.5}" fill="${i===xy.length-1?"#00e676":"#0b0e14"}" stroke="${i===xy.length-1?"#00e676":"#00e5ff"}" stroke-width="2.5"/>`).join("")}
-    <text x="${p}" y="${H-2}" fill="#5b6475" font-size="10">${fmtD(pts[0].d)}</text><text x="${W-p}" y="${H-2}" fill="#5b6475" font-size="10" text-anchor="end">${fmtD(pts[pts.length-1].d)}</text></svg>`;
+    <polyline fill="none" stroke="#4a7c59" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${line}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0"/>
+    ${xy.map((a,i) => `<circle cx="${a[0]}" cy="${a[1]}" r="${i===xy.length-1?5:3.5}" fill="${i===xy.length-1?"#705c30":"#ffffff"}" stroke="${i===xy.length-1?"#705c30":"#4a7c59"}" stroke-width="2.5"/>`).join("")}
+    <text x="${p}" y="${H-2}" fill="#9a9e94" font-size="10">${fmtD(pts[0].d)}</text><text x="${W-p}" y="${H-2}" fill="#9a9e94" font-size="10" text-anchor="end">${fmtD(pts[pts.length-1].d)}</text></svg>`;
 }
 function sessionCard(s){
   return `<details class="card hist"><summary class="row"><div class="grow"><b class="hd">${esc(s.nome || (planDay(s.day)||{}).nome || "Treino")}</b><div class="sub">${new Date(s.start).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})} · ${Math.round(((s.end||s.start)-s.start)/60000)} min · ${fmtN(s.vol||0,0)} kg · ${s.ex.reduce((a,e)=>a+e.sets.length,0)} séries</div></div><span class="chev">${I("chevron-right")}</span></summary>
@@ -722,7 +722,7 @@ function confetti(n){
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const c = document.createElement("canvas"); c.id = "confetti"; document.body.appendChild(c);
   const dpr = devicePixelRatio || 1, W = c.width = innerWidth*dpr, H = c.height = innerHeight*dpr, x = c.getContext("2d");
-  const cols = ["#00e5ff","#00e676","#f59e0b","#ffffff"];
+  const cols = ["#4a7c59","#78a886","#c4a66a","#705c30"];
   const ps = Array.from({length:n}, () => ({x:W/2+(Math.random()-.5)*W*.3, y:H*.35, vx:(Math.random()-.5)*16*dpr, vy:(-Math.random()*16-6)*dpr, s:(Math.random()*6+4)*dpr, r:Math.random()*6, vr:(Math.random()-.5)*.3, c:cols[Math.floor(Math.random()*cols.length)]}));
   let f = 0; (function loop(){ x.clearRect(0,0,W,H); ps.forEach(p => { p.vy += .45*dpr; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; x.save(); x.translate(p.x,p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); x.restore(); }); if (++f < 140) requestAnimationFrame(loop); else c.remove(); })();
 }

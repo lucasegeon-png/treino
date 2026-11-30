@@ -1,15 +1,18 @@
 "use strict";
 // Rede primeiro (sempre a versão mais nova) com cache para funcionar offline.
-const VERSION = "treino-v3";
+const VERSION = "fittrack-v4";
+const GIFS = "fittrack-gifs";   // GIFs do gifdotreino.com guardados no aparelho conforme você usa
 const ASSETS = [
 "./",
 "index.html",
-"styles.css?v=3",
-"app.js?v=3",
-"data.js?v=3",
-"icons.js?v=3",
+"styles.css?v=4",
+"app.js?v=4",
+"data.js?v=4",
+"icons.js?v=4",
+"catalog.js?v=4",
 "manifest.webmanifest",
 "fonts/inter.woff2",
+"fonts/spacegrotesk.woff2",
 "icons/apple-touch-icon.png",
 "icons/icon-192.png",
 "icons/icon-512.png",
@@ -121,14 +124,18 @@ self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(ASSETS.map(u => new Request(u, {cache: "reload"})))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && k !== GIFS).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
-const timeout = (ms) => new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms));
+const timeout = ms => new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms));
 self.addEventListener("fetch", e => {
-  const req = e.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
-  const isImg = /\/ex\/|\/icons\/|\/fonts\//.test(new URL(req.url).pathname);
-  if (isImg) { // imagens e fontes não mudam: cache primeiro
+  const req = e.request; if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (/gifdotreino\.com$/.test(url.hostname)) {   // GIFs e miniaturas: cache primeiro
+    e.respondWith(caches.open(GIFS).then(c => c.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok || r.type === "opaque") c.put(req, r.clone()); return r; }))));
+    return;
+  }
+  if (url.origin !== location.origin) return;
+  if (/\/(ex|icons|fonts)\//.test(url.pathname)) {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok) { const c = r.clone(); caches.open(VERSION).then(x => x.put(req, c)); } return r; })));
     return;
   }

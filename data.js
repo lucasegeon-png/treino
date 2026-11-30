@@ -4,42 +4,42 @@
    img: slug das ilustrações (pasta ex/) | svg: animação própria (ver CUSTOM_SVG) */
 const EX = {
   cat:{n:"Gato-camelo",img:"cat-cow-stretch",t:"r",m:["Coluna","Mobilidade"],yt:"gato camelo mobilidade coluna",cue:"Em quatro apoios, alterne arredondar e estender a coluna devagar, sem forçar o fim do movimento."},
-  hipflex:{n:"Flexor do quadril",img:"kneeling-hip-flexor-stretch",t:"t",m:["Flexores do quadril"],yt:"alongamento flexor do quadril meio ajoelhado",cue:"Meio ajoelhado. Contraia o glúteo da perna de trás e leve o quadril à frente sem arquear a lombar. 30 s por lado."},
-  openbook:{n:"Rotação torácica (open book)",svg:"openbook",t:"r",m:["Coluna torácica"],yt:"open book rotação torácica mobilidade",cue:"Deitado de lado, joelhos a 90°. Abra o braço de cima acompanhando com o olhar. Gire a parte de cima das costas, não a lombar."},
-  hip9090:{n:"90/90 de quadril",svg:"hip9090",t:"r",m:["Quadril"],yt:"90 90 mobilidade quadril",cue:"Sentado com as duas pernas em 90°, gire os joelhos de um lado para o outro mantendo o tronco alto."},
+  hipflex:{gif:"Mobilidade/Alongamento dos flexores de quadril ajoelhado",n:"Flexor do quadril",img:"kneeling-hip-flexor-stretch",t:"t",m:["Flexores do quadril"],yt:"alongamento flexor do quadril meio ajoelhado",cue:"Meio ajoelhado. Contraia o glúteo da perna de trás e leve o quadril à frente sem arquear a lombar. 30 s por lado."},
+  openbook:{gif:"Mobilidade/Rotação do corpo superior deitado",n:"Rotação torácica (open book)",svg:"openbook",t:"r",m:["Coluna torácica"],yt:"open book rotação torácica mobilidade",cue:"Deitado de lado, joelhos a 90°. Abra o braço de cima acompanhando com o olhar. Gire a parte de cima das costas, não a lombar."},
+  hip9090:{gif:"Mobilidade/Alongamento de quadril 90-90",n:"90/90 de quadril",svg:"hip9090",t:"r",m:["Quadril"],yt:"90 90 mobilidade quadril",cue:"Sentado com as duas pernas em 90°, gire os joelhos de um lado para o outro mantendo o tronco alto."},
   curlup:{n:"Curl-up de McGill",svg:"curlup",t:"r",m:["Reto abdominal","Estabilidade"],yt:"curl up McGill big 3",cue:"Deitado, uma perna dobrada, mãos sob a lombar. Eleve só cabeça e ombros alguns centímetros e segure 8 s. A lombar não se mexe."},
   sideplank:{n:"Prancha lateral",img:"side-plank",t:"t",m:["Quadrado lombar","Oblíquos"],yt:"prancha lateral McGill",cue:"Apoio no antebraço e nos joelhos (ou pés), corpo em linha reta, quadril alto. Respire normalmente. Faça os dois lados."},
-  birddog:{n:"Bird dog",img:"bird-dog",t:"r",m:["Eretores","Glúteo","Estabilidade"],yt:"bird dog exercício McGill",cue:"Em quatro apoios, estenda braço e perna opostos e segure 8 s sem girar o quadril nem arquear a lombar."},
-  suitcase:{n:"Carregamento unilateral",img:"farmer-carry",t:"c",m:["Quadrado lombar","Oblíquos","Pegada"],yt:"suitcase carry exercício",cue:"Peso em UMA mão só (a ilustração mostra as duas). Caminhe com o tronco reto, sem inclinar para o lado do peso. Troque de mão."},
+  birddog:{gif:"Funcional e HIT/Quadrúpede com elevação de braço e perna contralateral",n:"Bird dog",img:"bird-dog",t:"r",m:["Eretores","Glúteo","Estabilidade"],yt:"bird dog exercício McGill",cue:"Em quatro apoios, estenda braço e perna opostos e segure 8 s sem girar o quadril nem arquear a lombar."},
+  suitcase:{gif:"Crossfit/Caminhada com Halteres",n:"Carregamento unilateral",img:"farmer-carry",t:"c",m:["Quadrado lombar","Oblíquos","Pegada"],yt:"suitcase carry exercício",cue:"Peso em UMA mão só (a ilustração mostra as duas). Caminhe com o tronco reto, sem inclinar para o lado do peso. Troque de mão."},
   pallof:{n:"Pallof press",img:"pallof-press",t:"w",m:["Core","Anti-rotação"],yt:"pallof press execução",cue:"De lado para a polia, mãos no peito. Estenda os braços resistindo à rotação, segure 2 s e volte."},
   deadbug:{n:"Dead bug",img:"dead-bug",t:"r",m:["Core profundo"],yt:"dead bug exercício execução",cue:"Deitado, braços para cima e joelhos a 90°. Estenda braço e perna opostos devagar mantendo a lombar colada no chão."},
-  incDb:{n:"Supino inclinado halteres",img:"incline-dumbbell-press",t:"w",m:["Peitoral superior","Ombro","Tríceps"],yt:"supino inclinado com halteres execução",cue:"Banco a ~30°, escápulas encaixadas, desça até a linha do peito, pés firmes no chão."},
-  machBench:{n:"Supino máquina",img:"machine-chest-press",t:"w",m:["Peitoral","Tríceps"],yt:"supino máquina execução",cue:"Ajuste o banco para a pegada ficar na linha do meio do peito. Costas apoiadas o tempo todo."},
-  machShoulder:{n:"Desenvolvimento máquina",img:"machine-shoulder-press",t:"w",m:["Ombro","Tríceps"],yt:"desenvolvimento máquina sentado execução",cue:"Costas coladas no encosto. Não arqueie a lombar para empurrar."},
-  latRaise:{n:"Elevação lateral",img:"lateral-raise",t:"w",m:["Deltoide lateral"],yt:"elevação lateral halteres execução",cue:"Cotovelos levemente flexionados, suba até a altura do ombro sem balançar o tronco."},
-  rope:{n:"Tríceps corda",img:"rope-tricep-pushdown",t:"w",m:["Tríceps"],yt:"tríceps corda polia execução",cue:"Cotovelos colados ao corpo, abra a corda no final do movimento."},
-  legPress:{n:"Leg press 45°",img:"leg-press",t:"w",m:["Quadríceps","Glúteo"],yt:"leg press 45 execução correta lombar",cue:"Desça só até o ponto em que o quadril ainda não descola do banco. A lombar fica apoiada o tempo todo."},
-  split:{n:"Búlgaro com halteres",img:"bulgarian-split-squat",t:"w",m:["Quadríceps","Glúteo"],yt:"agachamento búlgaro halteres execução",cue:"Pé de trás no banco, tronco levemente à frente, desça controlando o joelho da frente. Registre a carga de cada halter."},
-  legExt:{n:"Cadeira extensora",img:"leg-extension",t:"w",m:["Quadríceps"],yt:"cadeira extensora execução",cue:"Controle a descida em 2–3 s, segure 1 s no topo."},
-  adductor:{n:"Cadeira adutora",img:"hip-adduction-machine",t:"w",m:["Adutores"],yt:"cadeira adutora execução",cue:"Movimento controlado, sem bater as placas."},
-  seatedCalf:{n:"Panturrilha sentado",img:"seated-calf-raise",t:"w",m:["Sóleo"],yt:"panturrilha sentado execução",cue:"Amplitude total: alongue embaixo, segure 1 s em cima."},
-  latPull:{n:"Puxada frontal",img:"lat-pulldown",t:"w",m:["Dorsal","Bíceps"],yt:"puxada frontal execução",cue:"Peito alto, puxe a barra até a parte de cima do peito sem jogar o tronco para trás."},
-  chestRow:{n:"Remada com peito apoiado",img:"chest-supported-row",t:"w",m:["Dorsal","Romboides"],yt:"remada com apoio no peito execução",cue:"Peito apoiado no banco ou na máquina, o que tira a carga da lombar. Puxe com os cotovelos."},
-  dbRow:{n:"Remada unilateral",img:"one-arm-dumbbell-row",t:"w",m:["Dorsal"],yt:"remada unilateral halter execução",cue:"Mão e joelho no banco, coluna neutra, puxe o halter em direção ao quadril."},
-  facePull:{n:"Face pull",img:"face-pull",t:"w",m:["Deltoide posterior","Manguito"],yt:"face pull execução",cue:"Corda na altura do rosto. Puxe abrindo as mãos e rodando os ombros para fora."},
-  dbCurl:{n:"Rosca com halteres",img:"bicep-curl",t:"w",m:["Bíceps"],yt:"rosca direta halteres execução",cue:"Cotovelos fixos, sem balançar o tronco."},
-  hammer:{n:"Rosca martelo",img:"hammer-curl",t:"w",m:["Braquial","Bíceps"],yt:"rosca martelo execução",cue:"Pegada neutra, cotovelos fixos."},
-  hipThrust:{n:"Elevação pélvica",img:"hip-thrust",t:"w",m:["Glúteo"],yt:"elevação pélvica hip thrust execução",cue:"Escápulas no banco, queixo levemente para dentro. Suba contraindo o glúteo, sem arquear a lombar no topo."},
-  lyingCurl:{n:"Mesa flexora",img:"lying-leg-curl",t:"w",m:["Posteriores de coxa"],yt:"mesa flexora execução",cue:"Quadril colado no banco, controle a descida."},
-  seatedCurl:{n:"Cadeira flexora",img:"seated-leg-curl",t:"w",m:["Posteriores de coxa"],yt:"cadeira flexora execução",cue:"Costas apoiadas, controle a volta."},
-  backExt:{n:"Extensão 45°",img:"glute-focused-back-extension",t:"r",m:["Glúteo","Eretores"],yt:"extensão lombar 45 graus glúteo execução",cue:"Só o peso do corpo. Suba até alinhar o tronco com as pernas, sem passar disso. Confirme com sua fisioterapeuta."},
-  abductor:{n:"Cadeira abdutora",img:"hip-abduction-machine",t:"w",m:["Glúteo médio"],yt:"cadeira abdutora execução",cue:"Tronco apoiado, abra com controle e segure 1 s."},
-  lpCalf:{n:"Panturrilha no leg press",img:"leg-press-calf-raise",t:"w",m:["Gastrocnêmio"],yt:"panturrilha no leg press execução",cue:"Só a ponta dos pés na plataforma, amplitude total."},
-  cableRow:{n:"Remada baixa",img:"seated-row",t:"w",m:["Dorsal","Romboides"],yt:"remada baixa polia execução",cue:"Tronco parado e reto. Puxe com os cotovelos sem balançar."},
-  incMach:{n:"Supino inclinado",img:"incline-bench-press",t:"w",m:["Peitoral superior"],yt:"supino inclinado máquina execução",cue:"Na máquina ou no smith. Costas apoiadas, empurre sem tirar as escápulas do banco."},
-  neutralPull:{n:"Puxada pegada neutra",img:"close-grip-lat-pulldown",t:"w",m:["Dorsal"],yt:"puxada triângulo pegada neutra execução",cue:"Triângulo, puxe até o peito mantendo o tronco estável."},
-  cableLat:{n:"Elevação lateral no cabo",img:"cable-lateral-raise",t:"w",m:["Deltoide lateral"],yt:"elevação lateral no cabo execução",cue:"Suba até a altura do ombro, sem balançar o tronco."},
-  cardio:{n:"Cardio zona 2",img:"treadmill-incline-walk",t:"k",m:["Cardio"],yt:"treino zona 2 o que é",cue:"Ritmo em que você ainda consegue conversar. Esteira inclinada ou elíptico; bicicleta só se não doer."}
+  incDb:{gif:"Peitoral/Supino Inclinado com Halteres",n:"Supino inclinado halteres",img:"incline-dumbbell-press",t:"w",m:["Peitoral superior","Ombro","Tríceps"],yt:"supino inclinado com halteres execução",cue:"Banco a ~30°, escápulas encaixadas, desça até a linha do peito, pés firmes no chão."},
+  machBench:{gif:"Peitoral/Supino Reto na Máquina",n:"Supino máquina",img:"machine-chest-press",t:"w",m:["Peitoral","Tríceps"],yt:"supino máquina execução",cue:"Ajuste o banco para a pegada ficar na linha do meio do peito. Costas apoiadas o tempo todo."},
+  machShoulder:{gif:"Ombros/Desenvolvimento de ombro na máquina",n:"Desenvolvimento máquina",img:"machine-shoulder-press",t:"w",m:["Ombro","Tríceps"],yt:"desenvolvimento máquina sentado execução",cue:"Costas coladas no encosto. Não arqueie a lombar para empurrar."},
+  latRaise:{gif:"Ombros/Elevação lateral de braços com halteres",n:"Elevação lateral",img:"lateral-raise",t:"w",m:["Deltoide lateral"],yt:"elevação lateral halteres execução",cue:"Cotovelos levemente flexionados, suba até a altura do ombro sem balançar o tronco."},
+  rope:{gif:"Tríceps/Tríceps pulley corda",n:"Tríceps corda",img:"rope-tricep-pushdown",t:"w",m:["Tríceps"],yt:"tríceps corda polia execução",cue:"Cotovelos colados ao corpo, abra a corda no final do movimento."},
+  legPress:{gif:"Pernas/Leg Press",n:"Leg press 45°",img:"leg-press",t:"w",m:["Quadríceps","Glúteo"],yt:"leg press 45 execução correta lombar",cue:"Desça só até o ponto em que o quadril ainda não descola do banco. A lombar fica apoiada o tempo todo."},
+  split:{gif:"Pernas/Agachamento Búlgaro com Halteres",n:"Búlgaro com halteres",img:"bulgarian-split-squat",t:"w",m:["Quadríceps","Glúteo"],yt:"agachamento búlgaro halteres execução",cue:"Pé de trás no banco, tronco levemente à frente, desça controlando o joelho da frente. Registre a carga de cada halter."},
+  legExt:{gif:"Pernas/Cadeira extensora",n:"Cadeira extensora",img:"leg-extension",t:"w",m:["Quadríceps"],yt:"cadeira extensora execução",cue:"Controle a descida em 2–3 s, segure 1 s no topo."},
+  adductor:{gif:"Pernas/Máquina de Adução de Quadril",n:"Cadeira adutora",img:"hip-adduction-machine",t:"w",m:["Adutores"],yt:"cadeira adutora execução",cue:"Movimento controlado, sem bater as placas."},
+  seatedCalf:{gif:"Panturrilhas/Elevação de Panturrilha Sentado com Alavanca",n:"Panturrilha sentado",img:"seated-calf-raise",t:"w",m:["Sóleo"],yt:"panturrilha sentado execução",cue:"Amplitude total: alongue embaixo, segure 1 s em cima."},
+  latPull:{gif:"Costas/Puxada Alta",n:"Puxada frontal",img:"lat-pulldown",t:"w",m:["Dorsal","Bíceps"],yt:"puxada frontal execução",cue:"Peito alto, puxe a barra até a parte de cima do peito sem jogar o tronco para trás."},
+  chestRow:{gif:"Costas/Remada Inclinada com Pegada Neutra com Halteres",n:"Remada com peito apoiado",img:"chest-supported-row",t:"w",m:["Dorsal","Romboides"],yt:"remada com apoio no peito execução",cue:"Peito apoiado no banco ou na máquina, o que tira a carga da lombar. Puxe com os cotovelos."},
+  dbRow:{gif:"Costas/Serrote",n:"Remada unilateral",img:"one-arm-dumbbell-row",t:"w",m:["Dorsal"],yt:"remada unilateral halter execução",cue:"Mão e joelho no banco, coluna neutra, puxe o halter em direção ao quadril."},
+  facePull:{gif:"Trapézio/Face Pull",n:"Face pull",img:"face-pull",t:"w",m:["Deltoide posterior","Manguito"],yt:"face pull execução",cue:"Corda na altura do rosto. Puxe abrindo as mãos e rodando os ombros para fora."},
+  dbCurl:{gif:"Bíceps/Rosca bíceps com halteres",n:"Rosca com halteres",img:"bicep-curl",t:"w",m:["Bíceps"],yt:"rosca direta halteres execução",cue:"Cotovelos fixos, sem balançar o tronco."},
+  hammer:{gif:"Bíceps/Rosca martelo",n:"Rosca martelo",img:"hammer-curl",t:"w",m:["Braquial","Bíceps"],yt:"rosca martelo execução",cue:"Pegada neutra, cotovelos fixos."},
+  hipThrust:{gif:"Glúteos/Elevação Pélvica Com Barra",n:"Elevação pélvica",img:"hip-thrust",t:"w",m:["Glúteo"],yt:"elevação pélvica hip thrust execução",cue:"Escápulas no banco, queixo levemente para dentro. Suba contraindo o glúteo, sem arquear a lombar no topo."},
+  lyingCurl:{gif:"Pernas/Mesa flexora",n:"Mesa flexora",img:"lying-leg-curl",t:"w",m:["Posteriores de coxa"],yt:"mesa flexora execução",cue:"Quadril colado no banco, controle a descida."},
+  seatedCurl:{gif:"Pernas/Cadeira flexora",n:"Cadeira flexora",img:"seated-leg-curl",t:"w",m:["Posteriores de coxa"],yt:"cadeira flexora execução",cue:"Costas apoiadas, controle a volta."},
+  backExt:{gif:"Eretor Lombar/Hiperextensão",n:"Extensão 45°",img:"glute-focused-back-extension",t:"r",m:["Glúteo","Eretores"],yt:"extensão lombar 45 graus glúteo execução",cue:"Só o peso do corpo. Suba até alinhar o tronco com as pernas, sem passar disso. Confirme com sua fisioterapeuta."},
+  abductor:{gif:"Glúteos/Máquina de Abdução de Quadril",n:"Cadeira abdutora",img:"hip-abduction-machine",t:"w",m:["Glúteo médio"],yt:"cadeira abdutora execução",cue:"Tronco apoiado, abra com controle e segure 1 s."},
+  lpCalf:{gif:"Panturrilhas/Elevação de Panturrilha no Leg Press",n:"Panturrilha no leg press",img:"leg-press-calf-raise",t:"w",m:["Gastrocnêmio"],yt:"panturrilha no leg press execução",cue:"Só a ponta dos pés na plataforma, amplitude total."},
+  cableRow:{gif:"Costas/Remada Sentada com Cabo",n:"Remada baixa",img:"seated-row",t:"w",m:["Dorsal","Romboides"],yt:"remada baixa polia execução",cue:"Tronco parado e reto. Puxe com os cotovelos sem balançar."},
+  incMach:{gif:"Peitoral/Supino inclinado na máquina",n:"Supino inclinado",img:"incline-bench-press",t:"w",m:["Peitoral superior"],yt:"supino inclinado máquina execução",cue:"Na máquina ou no smith. Costas apoiadas, empurre sem tirar as escápulas do banco."},
+  neutralPull:{gif:"Costas/Puxada Alta com Triângulo",n:"Puxada pegada neutra",img:"close-grip-lat-pulldown",t:"w",m:["Dorsal"],yt:"puxada triângulo pegada neutra execução",cue:"Triângulo, puxe até o peito mantendo o tronco estável."},
+  cableLat:{gif:"Ombros/Elevação lateral unilateral com cabo",n:"Elevação lateral no cabo",img:"cable-lateral-raise",t:"w",m:["Deltoide lateral"],yt:"elevação lateral no cabo execução",cue:"Suba até a altura do ombro, sem balançar o tronco."},
+  cardio:{gif:"Cardio/Esteira com Inclinação",n:"Cardio zona 2",img:"treadmill-incline-walk",t:"k",m:["Cardio"],yt:"treino zona 2 o que é",cue:"Ritmo em que você ainda consegue conversar. Esteira inclinada ou elíptico; bicicleta só se não doer."}
 };
 
 // [chave, séries, alvo, descanso(s)]
@@ -55,6 +55,30 @@ const DAYS = [
   {id:"D",wd:4,dia:"Qui",nome:"Posterior e glúteo",tag:"Pernas",core:2,main:[["hipThrust",4,"8–10",120],["lyingCurl",3,"10–12",75],["seatedCurl",3,"12",60],["backExt",3,"12",60],["abductor",3,"15",45],["lpCalf",3,"15",45]]},
   {id:"E",wd:5,dia:"Sex",nome:"Superiores completo",tag:"Full upper",core:1,main:[["cableRow",3,"10",90],["incMach",3,"10",90],["neutralPull",3,"10",90],["cableLat",3,"12",60],["dbCurl",3,"12",45],["rope",3,"12",45]]}
 ];
+
+/* Orientação padrão de cada exercício (editável no app) */
+const NOTES = {
+  cat:"Leve e sem dor, amplitude controlada", hipflex:"Leve, sem arquear a lombar", openbook:"Devagar, gire as costas, não a lombar", hip9090:"Leve e sem dor, tronco alto",
+  curlup:"Segure 8 s, lombar parada", sideplank:"Quadril alto, respiração normal", birddog:"Lento, sem girar o quadril",
+  suitcase:"Peso que dê para andar sem inclinar", pallof:"Resista à rotação, 2 s de pausa", deadbug:"Lombar colada no chão o tempo todo",
+  incDb:"Carga pesada, parar 1–2 reps antes da falha", machBench:"Carga moderada, 3 s na descida", machShoulder:"Carga moderada, costas no encosto",
+  latRaise:"Carga leve, execução lenta", rope:"Última série até a falha",
+  legPress:"Carga pesada, quadril sem descolar do banco", split:"Carga moderada, descida controlada", legExt:"Carga moderada, 1 s de pausa no topo",
+  adductor:"Carga moderada, sem bater as placas", seatedCalf:"Pausa de 1 s embaixo e em cima",
+  latPull:"Carga pesada, parar 1–2 reps antes da falha", chestRow:"Carga moderada, 3 s na descida", dbRow:"Carga moderada, coluna neutra",
+  facePull:"Carga leve, foco na contração", dbCurl:"Carga moderada, sem balançar", hammer:"Última série até a falha",
+  hipThrust:"Carga pesada, 1 s de pausa no topo", lyingCurl:"Carga moderada, 3 s na descida", seatedCurl:"Última série até a falha",
+  backExt:"Sem carga, lento e controlado", abductor:"Carga moderada, 1 s de pausa", lpCalf:"Pausa de 1 s embaixo e em cima",
+  cableRow:"Carga pesada, parar 1–2 reps antes da falha", incMach:"Carga moderada, 3 s na descida", neutralPull:"Carga moderada, peito alto",
+  cableLat:"Carga leve, execução lenta", cardio:"Zona 2: dá para conversar"
+};
+function defaultPlan(){
+  const it = (sec) => ([k,n,alvo,rest]) => ({k, sets:n, alvo, rest, note: NOTES[k]||"", sec});
+  return DAYS.map(d => ({
+    id:d.id, wd:d.wd, dia:d.dia, nome:d.nome, tag:d.tag,
+    items:[...MOB.map(it("mob")), ...CORE[d.core].map(it("core")), ...d.main.map(it("main")), it("cardio")(["cardio",1,"10 min",0])]
+  }));
+}
 
 /* Animações próprias (traço branco, CSS) para exercícios sem ilustração aberta */
 const SVG_HEAD = (vb) => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">`;

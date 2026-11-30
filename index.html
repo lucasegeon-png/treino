@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Treino</title>
-<meta name="theme-color" content="#09090c">
+<title>FitTrack</title>
+<meta name="theme-color" content="#0b0e14">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,19 +14,22 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="preload" href="fonts/spacegrotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://www.gifdotreino.com">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 <main id="app"></main>
-<div id="rest"></div>
 <nav class="tabs"><div class="bar">
-  <button data-tab="home" class="on"><svg class="i" viewBox="0 0 24 24"></svg><span>Treinar</span></button>
-  <button data-tab="hist"><svg class="i" viewBox="0 0 24 24"></svg><span>Histórico</span></button>
-  <button data-tab="prs"><svg class="i" viewBox="0 0 24 24"></svg><span>Recordes</span></button>
+  <button data-tab="home" class="on"><svg class="i" viewBox="0 0 24 24"></svg>Treinos</button>
+  <button class="fab" aria-label="Treinar"><span class="c"><svg class="i" viewBox="0 0 24 24"></svg></span><b>TREINAR</b></button>
+  <button data-tab="lib"><svg class="i" viewBox="0 0 24 24"></svg>Biblioteca</button>
+  <button data-tab="perfil"><svg class="i" viewBox="0 0 24 24"></svg>Perfil</button>
 </div></nav>
-<script src="icons.js?v=3"></script>
-<script>["dumbbell","calendar-days","trophy"].forEach((n,i)=>document.querySelectorAll(".tabs svg")[i].innerHTML=ICONS[n]);</script>
-<script src="data.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="icons.js?v=4"></script>
+<script>(function(){var s=document.querySelectorAll(".tabs svg");s[0].innerHTML=ICONS["house"];s[1].innerHTML=ICONS["zap"];s[2].innerHTML=ICONS["library-big"];s[3].innerHTML=ICONS["user"];})();</script>
+<script src="catalog.js?v=4"></script>
+<script src="data.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

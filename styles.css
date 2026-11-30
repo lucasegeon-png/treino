@@ -205,11 +205,12 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 
 /* nav */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:0 0 var(--safeB);background:rgba(250,246,240,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line2)}
-.tabs .bar{max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr 96px 1fr 1fr;align-items:end;height:66px}
+.tabs .bar{max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr 96px 1fr 1fr;grid-template-rows:66px;align-items:stretch;height:66px;overflow:visible;background:none;border-radius:0}
 .tabs button{height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--mut);font-family:var(--ui);font-size:11px;font-weight:600;transition:color .25s}
 .tabs button.on{color:var(--pri)}
 .tabs button svg.i{width:21px;height:21px}
-.tabs .fab{position:relative;top:-14px;height:auto;gap:5px;color:var(--pri)}
+.tabs .fab{position:relative;height:66px;justify-content:flex-end;padding-bottom:7px;gap:4px;color:var(--pri)}
+.tabs .fab span.c{margin-top:-30px}
 .tabs .fab b{font-size:10.5px;letter-spacing:.08em}
 .tabs .fab span.c{width:62px;height:62px;border-radius:999px;background:var(--pri);color:var(--priInk);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px var(--bg),0 8px 20px -6px rgba(74,124,89,.5);transition:transform .2s var(--spring)}
 .tabs .fab:active span.c{transform:scale(.92)}

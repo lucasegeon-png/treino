@@ -81,19 +81,34 @@ function localAnim(X, big){
   if (X.img) return `<div class="anim${big?" big":""}" data-frames>${[1,2,3].map((f,i)=>`<img class="${i===0?"on":""}" src="ex/${X.img}-${f}.webp" alt="" loading="lazy" decoding="async">`).join("")}</div>`;
   return `<div class="anim${big?" big":""}" style="display:flex;align-items:center;justify-content:center;color:var(--mut)">${I("dumbbell")}</div>`;
 }
-function animHTML(k, big){
+/* link salvo pelo usuário (GIF, imagem ou YouTube) vira a miniatura do exercício */
+function userMediaUrl(u){
+  if (!u) return "";
+  const g = String(u).match(/^https?:\/\/(?:www\.)?giphy\.com\/gifs\/(?:[\w-]*-)?([A-Za-z0-9]+)\/?(?:[?#].*)?$/);
+  if (g) return `https://media.giphy.com/media/${g[1]}/giphy.gif`;
+  return /\.(gif|webp|png|jpe?g)(\?|$)/i.test(u) || /giphy\.com\/media|media\.tenor\.com/i.test(u) ? u : "";
+}
+function userThumb(k){
+  const u = DB.links && DB.links[k]; if (!u) return "";
+  const id = ytId(u); if (id) return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+  return userMediaUrl(u);
+}
+window.userFail = img => { const box = img.closest(".anim"); if (box) box.outerHTML = animHTML(box.dataset.k, false, true); };
+function animHTML(k, big, noUser){
   const X = getEx(k);
+  const ut = !big && !noUser && userThumb(k);
+  if (ut) return `<div class="anim gif user" data-k="${esc(k)}"><img src="${esc(ut)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('ok')" onerror="userFail(this)"></div>`;
   if (X.gif){
     const src = big ? gifUrl(X.gif) : thumbUrl(X.gif);
     return `<div class="anim gif${big?" big":""}" data-k="${esc(k)}"><img src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('ok')" onerror="mediaFail(this,${big?1:0})"></div>`;
   }
-  return localAnim(X, big);
+  return localAnim(X, big).replace('<div class="anim', `<div data-k="${esc(k)}" class="anim`);
 }
 window.mediaFail = (img, big) => {
   const box = img.closest(".anim"); if (!box) return;
   const k = box.dataset.k, X = getEx(k);
   if (!big && !img.dataset.tried){ img.dataset.tried = 1; img.src = gifUrl(X.gif); return; } // sem miniatura: tenta o GIF
-  if (X.img || X.svg){ box.outerHTML = localAnim(X, big); return; }
+  if (X.img || X.svg){ box.outerHTML = localAnim(X, big).replace('<div class="anim', `<div data-k="${esc(k)}" class="anim`); return; }
   box.classList.remove("gif"); box.innerHTML = `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut)">${I("dumbbell")}</div>`;
 };
 const SEQ = [0,1,2,1]; let tick = 0;
@@ -288,11 +303,13 @@ function itemSheet(dayId, idx){
     <div class="field"><label>Bloco</label><select id="isec">${SEC_ORDER.map(s => `<option value="${s}" ${it.sec===s?"selected":""}>${SECS[s][0]}</option>`).join("")}</select></div></div>
     <div class="field"><label>Orientação</label><textarea id="inote" placeholder="Ex.: Carga leve e execução lenta">${esc(it.note||"")}</textarea></div>
     <div class="chips" style="margin-top:8px">${NOTE_PRESETS.map(p => `<button class="preset" data-preset="${esc(p)}">${esc(p)}</button>`).join("")}</div>
-    <div class="row" style="margin-top:18px"><button class="btn danger" id="irm">${I("trash")}</button><button class="btn ghost grow" data-info="${esc(it.k)}">${I("circle-play")} Ver GIF</button><button class="btn grow" id="isave">Salvar</button></div>`);
+    <div class="row" style="margin-top:18px"><button class="btn danger" id="irm">${I("trash")}</button><button class="btn ghost grow" data-info="${esc(it.k)}">${I("circle-play")} Ver GIF</button><button class="btn grow" id="isave">Salvar</button></div>
+    <button class="btn ghost full" style="margin-top:10px" id="isub">${I("repeat")} Substituir por outro do mesmo grupo</button>`);
   let n = it.sets;
   document.querySelectorAll("[data-st]").forEach(b => b.onclick = () => { n = Math.max(1, Math.min(10, n + (+b.dataset.st))); $("#nsets").textContent = n; haptic(6); });
   document.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => { $("#inote").value = b.dataset.preset; haptic(6); });
   $("#isave").onclick = () => { Object.assign(it, {sets:n, rest:+$("#irest").value, alvo:$("#ialvo").value.trim()||"—", sec:$("#isec").value, note:$("#inote").value.trim()}); sortItems(d); save(true); closeSheet(); renderKeep(); toast("Exercício atualizado"); };
+  $("#isub").onclick = () => subSheet({k:it.k, exclude:new Set(d.items.map(x => x.k)), onPick: nk => { it.k = nk; it.note = ""; save(true); closeSheet(); renderKeep(); toast(`Trocado por ${getEx(nk).n}`); }});
   $("#irm").onclick = async () => { if (await ask(`Remover ${X.n} desta rotina?`, "Remover")){ d.items.splice(idx,1); save(true); renderKeep(); } };
 }
 function sortItems(d){ d.items.sort((a,b) => SEC_ORDER.indexOf(a.sec) - SEC_ORDER.indexOf(b.sec)); }
@@ -528,18 +545,95 @@ function noteSheet(ei){
 function exMenu(ei){
   const e = DB.active.ex[ei], X = getEx(e.k);
   sheet(`<h3 style="font-size:18px">${esc(X.n)}</h3><div class="menu" style="margin-top:8px">
-    <button data-m="gif">${I("circle-play")} Ver GIF / vídeo</button><button data-m="note">${I("target")} Editar orientação</button>
+    <button data-m="sub">${I("repeat")} Substituir exercício</button><button data-m="gif">${I("circle-play")} Ver GIF / vídeo</button><button data-m="note">${I("target")} Editar orientação</button>
     ${X.t==="w" && !/halter/i.test(X.n)?`<button data-m="plates">${I("calculator")} Calculadora de anilhas</button>`:""}
     <button data-m="up">${I("arrow-up")} Mover para cima</button><button data-m="down">${I("arrow-down")} Mover para baixo</button>
     <button data-m="rm" class="bad">${I("trash")} Remover do treino</button></div>`);
   $("#ov").querySelectorAll("[data-m]").forEach(b => b.onclick = async () => {
     const m = b.dataset.m;
+    if (m === "sub") return substituteActive(ei);
     if (m === "gif") return info(e.k);
     if (m === "note") return noteSheet(ei);
     if (m === "plates") return plateSheet(ei);
     if (m === "up" || m === "down"){ const j = ei + (m==="up"?-1:1); if (j<0 || j>=DB.active.ex.length) return; const arr = DB.active.ex; [arr[ei], arr[j]] = [arr[j], arr[ei]]; arr[ei].sec = arr[j].sec = (m==="up"?arr[ei]:arr[j]).sec; save(); closeSheet(); renderKeep(); return; }
     if (m === "rm"){ if (await ask(`Remover ${X.n} deste treino?`, "Remover")){ DB.active.ex.splice(ei,1); save(true); renderKeep(); } }
   });
+}
+/* ================= substituir exercício: mesmo grupo muscular ================= */
+const ALVO = {incDb:"Peito",machBench:"Peito",incMach:"Peito",machShoulder:"Deltoide anterior",latRaise:"Deltoide lateral",cableLat:"Deltoide lateral",facePull:"Deltoide posterior",rope:"Tríceps",dbCurl:"Bíceps",hammer:"Bíceps",legPress:"Quadríceps",split:"Quadríceps",legExt:"Quadríceps",adductor:"Adutores",abductor:"Glúteo médio",hipThrust:"Glúteos",lyingCurl:"Posteriores de coxa",seatedCurl:"Posteriores de coxa",seatedCalf:"Panturrilhas",lpCalf:"Panturrilhas",latPull:"Costas",neutralPull:"Costas",chestRow:"Costas",dbRow:"Costas",cableRow:"Costas",backExt:"Eretores da lombar",curlup:"Core",deadbug:"Core",sideplank:"Core",birddog:"Core",pallof:"Core",suitcase:"Core",cat:"Mobilidade",hipflex:"Mobilidade",openbook:"Mobilidade",hip9090:"Mobilidade",cardio:"Cardio"};
+const STRENGTH = new Set(["Peitoral","Costas","Ombros","Trapézio","Bíceps","Tríceps","Antebraços","Pernas","Glúteos","Panturrilhas","Eretor Lombar"]);
+const alvoCache = {};
+function alvoOf(k){
+  if (ALVO[k]) return ALVO[k];
+  if (alvoCache[k]) return alvoCache[k];
+  const X = getEx(k), n = norm(X.n), folder = X.gif ? X.gif.split("/")[0] : X.folder || (X.m||[])[0] || "";
+  const r = (re) => re.test(n);
+  let a;
+  if (r(/prancha|abdominal|dead ?bug|bird ?dog|pallof|crunch|canivete|hollow/)) a = "Core";
+  else if (!STRENGTH.has(folder)) a = folder || "Outros";
+  else if (r(/panturrilha|gemeos|soleo/) || folder === "Panturrilhas") a = "Panturrilhas";
+  else if (r(/encolhimento|remada alta/)) a = "Trapézio";
+  else if (r(/posterior|crucifixo inverso|voador invertido|face pull|puxada (de|para o) (face|rosto)|meio agachado com puxada/)) a = "Deltoide posterior";
+  else if ((folder === "Ombros" || folder === "Trapézio") && r(/(^|[^a-z])lateral/)) a = "Deltoide lateral";
+  else if (folder === "Ombros" || r(/desenvolvimento|militar|arnold/)) a = "Deltoide anterior";
+  else if (folder === "Trapézio") a = r(/remada|y com cabo|t com halteres/) ? "Deltoide posterior" : "Trapézio";
+  else if (r(/stiff|terra|bom dia|rigidas|flexora|flexao de perna|flexao nordica|maquina de flexao/)) a = "Posteriores de coxa";
+  else if ((folder === "Pernas" || folder === "Glúteos") && r(/adu[cç]ao|adutor/)) a = "Adutores";
+  else if ((folder === "Pernas" || folder === "Glúteos") && r(/abdu[cç]ao|abdutor/)) a = "Glúteo médio";
+  else if (folder === "Glúteos" || r(/pelvica|ponte|coice|extensao de quadril|gluteo/)) a = "Glúteos";
+  else if (folder === "Pernas") a = "Quadríceps";
+  else if (folder === "Peitoral") a = "Peito";
+  else if (folder === "Costas") a = "Costas";
+  else if (folder === "Eretor Lombar") a = "Eretores da lombar";
+  else a = folder;
+  return alvoCache[k] = a;
+}
+const PATTERNS = [/inclinad/,/declinad/,/supino/,/crucifixo|voador|crossover|peck/,/flexao de braco|flexoes/,/remada|serrote/,/puxada|pulldown|barra fixa|pull ?up/,/pullover/,/desenvolvimento|militar|arnold/,/agachamento|hack/,/leg press/,/extensora|extensao de perna/,/afundo|avanco|bulgaro/,/flexora|flexao de perna/,/stiff|terra|bom dia/,/rosca/,/martelo/,/testa|frances|corda|pulley|coice/,/maquina/,/cabo|polia|cross/,/halter/,/barra/];
+function subsFor(k, exclude){
+  const a = alvoOf(k), n0 = norm(getEx(k).n), t0 = getEx(k).t, pat0 = PATTERNS.map(p => p.test(n0));
+  const done = new Set(DB.sessions.flatMap(s => s.ex.map(e => e.k)));
+  return library().filter(x => x.k !== k && !(exclude && exclude.has(x.k)) && alvoOf(x.k) === a).map(x => {
+    const n = norm(x.n); let sc = 0;
+    PATTERNS.forEach((p,i) => { if (pat0[i] && p.test(n)) sc += i < 18 ? 3 : 1; });
+    if (EX[x.k] || DB.custom[x.k]) sc += 2; if (done.has(x.k)) sc += 2; if (getEx(x.k).t === t0) sc += 2;
+    return {...x, sc};
+  }).sort((p,q) => q.sc - p.sc || p.n.localeCompare(q.n, "pt-BR"));
+}
+function subSheet(opts){
+  // opts: {k, title, onPick(newK, alsoPlan)} ; plan:true mostra a opção de salvar na rotina
+  const all = subsFor(opts.k, opts.exclude), a = alvoOf(opts.k); let q = "", lim = 30;
+  const rows = () => {
+    const nq = norm(q.trim()), list = all.filter(x => !nq || nq.split(/\s+/).every(w => x.s.includes(w)));
+    let h = list.slice(0, lim).map(x => {
+      const b = bestFor(x.k, null), X = getEx(x.k), pr = (X.t==="w"||X.t==="c") && b.kg ? `${fmtN(b.kg)} kg` : "";
+      return `<button class="subrow" data-subk="${esc(x.k)}"><div class="thumb">${animHTML(x.k,false)}</div><div class="grow"><div class="nm">${esc(x.n)}</div><div class="gr">${esc(x.folder)}${pr?` · PR ${pr}`:""}</div></div>${I("chevron-right")}</button>`;
+    }).join("");
+    if (list.length > lim) h += `<button class="btn ghost full" id="submore" style="margin-top:10px">Mostrar mais (${list.length - lim})</button>`;
+    if (!list.length) h = `<div class="sub" style="padding:18px 4px;text-align:center">Nenhuma opção de ${esc(a)} encontrada.</div>`;
+    return h;
+  };
+  sheet(`<h3 style="font-size:19px">Substituir ${esc(getEx(opts.k).n)}</h3>
+    <div class="sub" style="margin-top:4px">Mesmo grupo muscular: <b style="color:var(--pri)">${esc(a)}</b> · ${all.length} opções</div>
+    ${opts.plan?`<label class="row" style="margin-top:12px;font-size:14px"><input type="checkbox" id="subplan" style="width:20px;height:20px;accent-color:var(--pri)"> Trocar também na rotina</label>`:""}
+    <div class="search" style="margin-top:12px"><div class="in">${I("search")}<input id="subq" placeholder="Filtrar por nome ou equipamento" autocomplete="off"></div></div>
+    <div id="sublist" style="margin-top:8px">${rows()}</div>`);
+  const ov = $("#ov");
+  $("#subq").addEventListener("input", ev => { q = ev.target.value; lim = 30; $("#sublist").innerHTML = rows(); });
+  ov.addEventListener("click", ev => {
+    if (ev.target.closest("#submore")){ lim += 30; $("#sublist").innerHTML = rows(); return; }
+    const b = ev.target.closest("[data-subk]"); if (!b) return;
+    ev.stopPropagation(); haptic(10);
+    opts.onPick(b.dataset.subk, !!($("#subplan") && $("#subplan").checked));
+  }, true);
+}
+async function substituteActive(ei){
+  const e = DB.active.ex[ei], old = e.k;
+  subSheet({k:old, plan:true, exclude:new Set(DB.active.ex.map(x => x.k)), onPick: async (nk, alsoPlan) => {
+    if (e.sets.some(s => s.done) && !(await ask(`As séries já feitas de ${getEx(old).n} serão descartadas. Trocar mesmo assim?`, "Trocar"))) return;
+    e.k = nk; e.note = ""; e.sets = suggestSets(nk, e.sets.length);
+    if (alsoPlan){ const d = planDay(DB.active.day); if (d) d.items.filter(i => i.k === old).forEach(i => { i.k = nk; i.note = ""; }); }
+    save(true); closeSheet(); renderKeep(); toast(`Trocado por ${getEx(nk).n}${alsoPlan ? " (também na rotina)" : ""}`);
+  }});
 }
 async function finish(){
   const A = DB.active, [a, b] = progress();
@@ -616,9 +710,10 @@ function mediaHTML(u){
   const id = ytId(u);
   if (id) return `<div class="media"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`;
   if (/\.(mp4|webm|mov)(\?|$)/i.test(u)) return `<div class="media"><video src="${esc(u)}" autoplay loop muted playsinline controls></video></div>`;
-  if (/\.(gif|webp|png|jpe?g)(\?|$)/i.test(u) || /giphy\.com\/media|media\.tenor\.com/i.test(u)) return `<div class="media img"><img src="${esc(u)}" alt=""></div>`;
+  const im = userMediaUrl(u); if (im) return `<div class="media img"><img src="${esc(im)}" alt="" referrerpolicy="no-referrer"></div>`;
   return "";
 }
+function refreshThumbs(k){ document.querySelectorAll("#app .anim[data-k]").forEach(a => { if (a.dataset.k === k && !a.classList.contains("big")) a.outerHTML = animHTML(k, false); }); }
 function info(k, extra){
   const X = getEx(k), b = bestFor(k, null), last = lastSetsFor(k, null), saved = DB.links[k], media = saved ? mediaHTML(saved) : "";
   const rec = X.t==="w"||X.t==="c" ? fmtN(b.kg)+" kg" : X.t==="t" ? b.sec+" s" : X.t==="r" ? b.reps+" reps" : fmtN(b.min)+" min";
@@ -638,8 +733,8 @@ function info(k, extra){
   ov.querySelectorAll("[data-s]").forEach(bt => bt.onclick = () => { const q = $("#q").value.trim() || X.n; window.open(SEARCH[bt.dataset.s](q), "_blank", "noopener"); });
   $("#q").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); window.open(SEARCH.yt($("#q").value.trim()||X.n), "_blank", "noopener"); } });
   $("#qclr").onclick = () => { $("#q").value = ""; $("#q").focus(); };
-  $("#lnksave").onclick = () => { const v = $("#lnk").value.trim(); if (!/^https?:\/\//i.test(v)){ toast("Cole um link começando com https://"); return; } DB.links[k] = v; save(true); haptic(12); toast("Link salvo"); info(k, extra); };
-  const del = $("#lnkdel"); if (del) del.onclick = () => { delete DB.links[k]; save(true); toast("Link removido"); info(k, extra); };
+  $("#lnksave").onclick = () => { const v = $("#lnk").value.trim(); if (!/^https?:\/\//i.test(v)){ toast("Cole um link começando com https://"); return; } DB.links[k] = v; save(true); haptic(12); toast(userThumb(k) ? "Link salvo · miniatura atualizada" : "Link salvo"); refreshThumbs(k); info(k, extra); };
+  const del = $("#lnkdel"); if (del) del.onclick = () => { delete DB.links[k]; save(true); toast("Link removido"); refreshThumbs(k); info(k, extra); };
   const sa = $("#showanim"); if (sa) sa.onclick = () => { const m = ov.querySelector(".media"); if (m) m.outerHTML = animHTML(k,true); sa.remove(); };
 }
 

@@ -6,7 +6,9 @@ App pessoal de treino (PWA): plano de 5 dias com foco em estabilidade lombar, re
 - Plano de 5 dias, treino do dia com um toque e atalho **Treinar hoje** no ícone instalado.
 - Registro de séries com carga e repetições, **séries de aquecimento** (toque no número da série) que não contam para recordes nem volume.
 - Recordes pessoais, gráfico de 1RM estimado, histórico e backup.
-- Timer de descanso com anel de progresso, cronômetro e **calculadora de anilhas** para exercícios com barra.
+- **Substituir exercício** (menu ⋮ no treino ou na rotina): lista só opções do mesmo grupo muscular, ordenadas pelas mais parecidas.
+- Link de GIF, imagem ou YouTube salvo num exercício vira a miniatura dele nas listas.
+- Timer de descanso em barra fixa embaixo da tela, que só aparece durante o descanso,, cronômetro e **calculadora de anilhas** para exercícios com barra.
 - Resumo do treino com **card para compartilhar** (imagem 1080×1350).
 - Tema **claro, escuro ou automático** (aba Perfil) e perfil com nome e objetivo.
 - Transições entre telas com a View Transitions API do navegador, sem biblioteca; tudo respeita a opção de reduzir movimento do sistema.

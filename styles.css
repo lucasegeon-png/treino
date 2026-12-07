@@ -423,3 +423,12 @@ nav.tabs{view-transition-name:tabs}
 .cs-pa{animation:pa 5s ease-in-out infinite}
 .cs-pb{animation:pa 5s ease-in-out infinite;animation-delay:-2.5s}
 @keyframes pa{0%,38%{opacity:1}50%,88%{opacity:0}100%{opacity:1}}
+
+/* v8: descanso fixo embaixo, só aparece enquanto conta */
+.restbox{position:fixed;left:50%;bottom:calc(12px + var(--safeB));width:min(calc(100% - 24px),536px);margin:0;z-index:40;background:var(--glass2);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line2);box-shadow:0 10px 30px -10px rgba(46,50,48,.35);transform:translate(-50%,calc(100% + 40px));visibility:hidden;transition:transform .45s var(--spring),visibility 0s .45s,border-color .3s,background .3s}
+body.inwk .restbox.run,body.inwk .restbox.end{transform:translate(-50%,0);visibility:visible;transition:transform .45s var(--spring),visibility 0s,border-color .3s,background .3s}
+.restbox.run{border-color:rgba(74,124,89,.35)}
+.restbox .ic::before{background:var(--card)}
+@media (prefers-reduced-motion:reduce){.restbox,body.inwk .restbox.run,body.inwk .restbox.end{transition:none}}
+.mrest{display:inline-flex;align-items:center;gap:4px;margin-left:8px;height:26px;padding:0 10px;border-radius:999px;background:var(--secSoft);color:var(--pri);font-family:var(--ui);font-size:12px;font-weight:700}
+.mrest svg.i{width:13px;height:13px}

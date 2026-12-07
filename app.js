@@ -168,7 +168,7 @@ function go(t, fromPop){
   const swap = () => { window.scrollTo({top:0}); render(); };
   if (document.startViewTransition && !RM() && !fromPop){
     document.documentElement.classList.add("vt");
-    try { document.startViewTransition(swap).finished.finally(() => document.documentElement.classList.remove("vt")); }
+    try { const vt = document.startViewTransition(swap); vt.ready.catch(() => {}); vt.finished.catch(() => {}).finally(() => document.documentElement.classList.remove("vt")); }
     catch(e){ document.documentElement.classList.remove("vt"); swap(); }
   } else swap();
 }
@@ -438,8 +438,7 @@ function exCard(e, ei){
 function vWorkout(){
   const A = DB.active, [a,b] = progress();
   let h = `<div class="wk-top"><div class="row" style="gap:8px"><button class="icon-btn plain" data-go="home" aria-label="Voltar">${I("chevron-left")}</button><div class="logo" style="width:28px;height:28px">${I("dumbbell")}</div><div class="wk-title grow">Treinar / Workout ativo</div><span class="sub num">${a}/${b}</span></div>
-    <div class="wk-card"><div class="grow"><div class="live-dot"><i></i>EM ANDAMENTO</div><div class="wk-name ell">${esc(A.nome || "Treino")}</div><div class="clock mono">${I("clock-3")}<span id="clock">${fmtT((Date.now()-A.start)/1000)}</span></div></div><button class="btn green sm" id="finish">${I("check")} Concluir</button></div>
-    <div class="restbox" id="restbox"><div class="row" style="gap:10px"><div class="ic">${I("timer")}</div><div class="grow"><div class="lbl" id="rlbl">Descanso</div><div class="rt mono" id="rt">00:00</div></div><button class="rbtn" data-r="-15">−15</button><button class="rbtn" data-r="30">+30s</button><button class="rbtn" data-r="x">Pular</button></div><div class="restbar"><i id="rbar"></i></div></div>
+    <div class="wk-card"><div class="grow"><div class="live-dot"><i></i>EM ANDAMENTO</div><div class="wk-name ell">${esc(A.nome || "Treino")}</div><div class="clock mono">${I("clock-3")}<span id="clock">${fmtT((Date.now()-A.start)/1000)}</span><button class="mrest" data-r="60" aria-label="Iniciar descanso de 60 segundos">${I("timer")} 60s</button></div></div><button class="btn green sm" id="finish">${I("check")} Concluir</button></div>
     <div class="prog"><i style="width:${b?100*a/b:0}%"></i></div></div>`;
   let cur = "";
   A.ex.forEach((e, ei) => {
@@ -566,15 +565,17 @@ async function finish(){
 
 /* ================= timer de descanso ================= */
 const rest = {end:0,total:0,iv:null,ended:false,name:""};
+/* barra fixa embaixo: aparece só durante o descanso e some quando ele acaba */
+document.body.insertAdjacentHTML("beforeend", `<div class="restbox" id="restbox" role="timer" aria-live="polite"><div class="row" style="gap:10px"><div class="ic">${I("timer")}</div><div class="grow"><div class="lbl" id="rlbl">Descanso</div><div class="rt mono" id="rt">00:00</div></div><button class="rbtn" data-r="-15">−15</button><button class="rbtn" data-r="30">+30s</button><button class="rbtn" data-r="x">Pular</button></div><div class="restbar"><i id="rbar"></i></div></div>`);
 function startRest(sec, name){ rest.total = sec; rest.end = Date.now()+sec*1000; rest.ended = false; rest.name = name; clearInterval(rest.iv); rest.iv = setInterval(tickRest, 200); tickRest(); }
 function stopRest(){ clearInterval(rest.iv); rest.iv = null; rest.end = 0; rest.ended = false; tickRest(); }
 function tickRest(){
   const box = $("#restbox"); const running = !!rest.iv; const left = running ? (rest.end - Date.now())/1000 : 0;
-  if (running && left <= 0 && !rest.ended){ rest.ended = true; beep(); haptic([300,120,300]); setTimeout(() => { if (rest.ended) stopRest(); }, 5000); }
+  if (running && left <= 0 && !rest.ended){ rest.ended = true; beep(); haptic([300,120,300]); setTimeout(() => { if (rest.ended) stopRest(); }, 3000); }
   if (!box) return;
   box.className = "restbox" + (rest.ended ? " end" : running ? " run" : "");
   $("#rt").textContent = fmtT(Math.max(0,left));
-  $("#rlbl").textContent = rest.ended ? "Bora, próxima série!" : running ? "Descanso · " + rest.name : "Descanso";
+  $("#rlbl").textContent = rest.ended ? "Próxima série!" : "Descanso"; box.title = running && rest.name !== "manual" ? rest.name : "";
   const frac = running && rest.total ? Math.min(1, 1 - Math.max(0,left)/rest.total) : 0;
   $("#rbar").style.width = frac*100 + "%"; const ic = box.querySelector(".ic"); if (ic) ic.style.setProperty("--p", rest.ended ? 1 : frac);
 }
@@ -647,7 +648,7 @@ function vPerfil(){
   const total = DB.sessions.length, hours = DB.sessions.reduce((a,s) => a + ((s.end||s.start)-s.start), 0)/3.6e6;
   const prEvents = []; DB.sessions.forEach(s => s.ex.forEach(e => { e.sets.forEach(x => { if (x.pr) prEvents.push({k:e.k, d:s.start, tp:"PR carga", v:prevText(getEx(e.k).t, x)}); }); if (e.workPR) prEvents.push({k:e.k, d:s.start, tp:"PR trabalho", v:fmtN(e.work||workOf(e.k,e.sets),0)+" "+workUnit(e.k,e.sets)}); }));
   let x = appbar("Perfil & estatísticas");
-  x += `<div class="card" style="margin-top:16px"><div class="prof"><div class="av">${esc((uname() || "?").slice(0,1).toUpperCase())}</div><div class="grow"><button class="nm" data-editprof>${esc(uname() || "Seu nome")}${I("pencil")}</button><div class="lv">● ${streak()} treinos seguidos</div><div class="sub" style="margin-top:4px">${I("zap","")} ${esc((DB.profile && DB.profile.goal) || "Defina seu objetivo")}</div></div></div>
+  x += `<div class="card" style="margin-top:16px"><div class="prof"><div class="av">${esc((uname() || "?").slice(0,1).toUpperCase())}</div><div class="grow"><button class="nm" data-editprof>${esc(uname() || "Seu nome")}${I("pencil")}</button><div class="lv">● ${streak()} ${streak()===1?"treino seguido":"treinos seguidos"}</div><div class="sub" style="margin-top:4px">${I("zap","")} ${esc((DB.profile && DB.profile.goal) || "Defina seu objetivo")}</div></div></div>
     <div class="pstats"><div><b class="num" data-count="${total}">${total}</b><span>TREINOS</span></div><div><b class="num" data-count="${Math.round(hours)}">${fmtN(hours,0)}</b><span>HORAS</span></div><div><b class="num" data-count="${prEvents.length}">${prEvents.length}</b><span>RECORDES</span></div></div></div>`;
   const tp = themePref();
   x += `<div class="card" style="margin-top:12px"><div class="lbl" style="margin-bottom:10px">Aparência</div><div class="seg">${[["auto","smartphone","Automático"],["light","sun","Claro"],["dark","moon","Escuro"]].map(([v,ic,l]) => `<button data-theme-set="${v}" class="${tp===v?"on":""}">${l}</button>`).join("")}</div></div>`;

@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FitTrack</title>
 <meta name="theme-color" content="#faf6f0">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
+<script>try{var p=localStorage.getItem("treino.theme")||"auto";if(p==="dark"||(p==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.dataset.theme="dark";document.querySelector('meta[name="theme-color"]').content="#121512"}}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -16,7 +17,7 @@
 <link rel="preload" href="fonts/nunitosans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://www.gifdotreino.com">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
 <main id="app"></main>
@@ -26,10 +27,10 @@
   <button data-tab="lib"><svg class="i" viewBox="0 0 24 24"></svg>Biblioteca</button>
   <button data-tab="perfil"><svg class="i" viewBox="0 0 24 24"></svg>Perfil</button>
 </div></nav>
-<script src="icons.js?v=6"></script>
+<script src="icons.js?v=9"></script>
 <script>(function(){var s=document.querySelectorAll(".tabs svg");s[0].innerHTML=ICONS["house"];s[1].innerHTML=ICONS["zap"];s[2].innerHTML=ICONS["library-big"];s[3].innerHTML=ICONS["user"];})();</script>
-<script src="catalog.js?v=6"></script>
-<script src="data.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="catalog.js?v=9"></script>
+<script src="data.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

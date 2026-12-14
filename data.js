@@ -12,7 +12,12 @@ const EX = {
   birddog:{gif:"Funcional e HIT/Quadrúpede com elevação de braço e perna contralateral",n:"Bird dog",img:"bird-dog",t:"r",m:["Eretores","Glúteo","Estabilidade"],yt:"bird dog exercício McGill",cue:"Em quatro apoios, estenda braço e perna opostos e segure 8 s sem girar o quadril nem arquear a lombar."},
   suitcase:{gif:"Crossfit/Caminhada com Halteres",n:"Carregamento unilateral",img:"farmer-carry",t:"c",m:["Quadrado lombar","Oblíquos","Pegada"],yt:"suitcase carry exercício",cue:"Peso em UMA mão só (a ilustração mostra as duas). Caminhe com o tronco reto, sem inclinar para o lado do peso. Troque de mão."},
   pallof:{n:"Pallof press",img:"pallof-press",t:"w",m:["Core","Anti-rotação"],yt:"pallof press execução",cue:"De lado para a polia, mãos no peito. Estenda os braços resistindo à rotação, segure 2 s e volte."},
-  deadbug:{n:"Dead bug",img:"dead-bug",t:"r",m:["Core profundo"],yt:"dead bug exercício execução",cue:"Deitado, braços para cima e joelhos a 90°. Estenda braço e perna opostos devagar mantendo a lombar colada no chão."},
+  deadbug:{n:"Dead bug",img:"dead-bug",t:"r",m:["Core profundo","Transverso"],yt:"dead bug exercício execução",cue:"Deitado, braços para cima e joelhos a 90°. Solte o ar enquanto estende braço e perna opostos devagar, mantendo a lombar colada no chão. Volte e troque de lado."},
+  breath90:{n:"Respiração 90/90",svg:"breath90",t:"r",m:["Diafragma","Transverso","Assoalho pélvico"],yt:"respiração 90 90 diafragmática deitado",cue:"Deitado, pés na parede ou no banco com quadril e joelhos a 90°. Inspire pelo nariz abrindo as costelas para os lados. Solte o ar devagar pela boca até sentir a parte baixa da barriga firmar e o assoalho pélvico subir de leve. Lombar encostada, sem prender o ar."},
+  heelslide:{n:"Deslize de calcanhar",svg:"heelslide",t:"r",m:["Transverso","Core profundo"],yt:"heel slide ativação transverso abdominal",cue:"Deitado, joelhos dobrados. Firme de leve a parte baixa da barriga (cerca de 30% da força) sem prender o ar. Deslize um calcanhar até esticar a perna e volte, sem a pelve girar nem a lombar sair do chão. Alterne os lados."},
+  bearhold:{n:"Prancha urso",svg:"bearhold",t:"t",m:["Transverso","Anti-extensão"],yt:"bear plank hold prancha urso",cue:"Em quatro apoios, mãos sob os ombros e joelhos sob o quadril. Tire os joelhos 2 a 3 cm do chão e segure com a coluna neutra, respirando curto pelo nariz. Se a lombar afundar, apoie os joelhos e recomece."},
+  bridgemarch:{gif:"Funcional e HIT/Ponte de Glúteos",n:"Ponte com marcha",svg:"bridgemarch",t:"r",m:["Glúteo","Multífidos","Anti-rotação"],yt:"ponte com marcha glúteo estabilidade",cue:"Suba em ponte. Com o quadril alto e nivelado, tire um pé do chão alguns centímetros e troque, como uma marcha lenta (o GIF mostra só a ponte). A pelve não pode cair para o lado da perna que sobe."},
+  hollowmod:{n:"Hollow ajustado",svg:"hollowmod",t:"t",m:["Transverso","Reto abdominal","Anti-extensão"],yt:"hollow hold joelhos dobrados regressão",cue:"Deitado, lombar colada no chão, joelhos dobrados no ar e braços à frente. Tire só os ombros do chão e segure respirando. Se a lombar descolar, aproxime os joelhos do peito. Estique as pernas só quando ficar fácil."},
   incDb:{gif:"Peitoral/Supino Inclinado com Halteres",n:"Supino inclinado halteres",img:"incline-dumbbell-press",t:"w",m:["Peitoral superior","Ombro","Tríceps"],yt:"supino inclinado com halteres execução",cue:"Banco a ~30°, escápulas encaixadas, desça até a linha do peito, pés firmes no chão."},
   machBench:{gif:"Peitoral/Supino Reto na Máquina",n:"Supino máquina",img:"machine-chest-press",t:"w",m:["Peitoral","Tríceps"],yt:"supino máquina execução",cue:"Ajuste o banco para a pegada ficar na linha do meio do peito. Costas apoiadas o tempo todo."},
   machShoulder:{gif:"Ombros/Desenvolvimento de ombro na máquina",n:"Desenvolvimento máquina",img:"machine-shoulder-press",t:"w",m:["Ombro","Tríceps"],yt:"desenvolvimento máquina sentado execução",cue:"Costas coladas no encosto. Não arqueie a lombar para empurrar."},
@@ -43,24 +48,34 @@ const EX = {
 };
 
 // [chave, séries, alvo, descanso(s)]
-const MOB = [["cat",1,"8 reps",0],["hipflex",2,"30 s/lado",0],["openbook",1,"6/lado",0],["hip9090",1,"5/lado",0]];
-const CORE = {
-  1:[["curlup",3,"5 × 8 s",45],["sideplank",3,"20–30 s/lado",45],["birddog",3,"6/lado × 8 s",45]],
-  2:[["suitcase",3,"30 m/lado",60],["pallof",3,"10/lado",45],["deadbug",3,"8/lado",45]]
+// Mobilidade abre com respiração (diafragma, transverso e assoalho pélvico). Dias de pernas trocam o open book pelo 90/90.
+const MOB = {
+  up:[["breath90",1,"5 respirações",0],["cat",1,"8 reps",0],["hipflex",1,"30 s/lado",0],["openbook",1,"6/lado",0]],
+  low:[["breath90",1,"5 respirações",0],["cat",1,"8 reps",0],["hipflex",1,"30 s/lado",0],["hip9090",1,"5/lado",0]]
 };
+// Core profundo: estabilidade e anti-movimento, sem abdominal de flexão repetida.
+// 1 = controle motor · 2 = anti-extensão e lateral · 3 = anti-rotação e carga
+const CORE = {
+  1:[["heelslide",2,"8/lado",30],["deadbug",3,"6/lado",45],["birddog",2,"6/lado × 5 s",45]],
+  2:[["bearhold",3,"20–30 s",45],["sideplank",2,"20–30 s/lado",45],["bridgemarch",2,"8/lado",45]],
+  3:[["pallof",3,"10/lado",45],["hollowmod",3,"15–20 s",45],["suitcase",2,"30 m/lado",60]]
+};
+const PLAN_REV = 2; // muda quando a mobilidade/core padrão muda (o app oferece atualizar as rotinas salvas)
 const DAYS = [
-  {id:"A",wd:1,dia:"Seg",nome:"Peito, ombro e tríceps",tag:"Empurrar",core:1,main:[["incDb",3,"8–10",90],["machBench",3,"10–12",90],["machShoulder",3,"10",90],["latRaise",3,"12–15",60],["rope",3,"12",60]]},
-  {id:"B",wd:2,dia:"Ter",nome:"Pernas · quadríceps",tag:"Pernas",core:2,main:[["legPress",4,"10",120],["split",3,"8/perna",90],["legExt",3,"12–15",60],["adductor",3,"12",60],["seatedCalf",3,"15",45]]},
-  {id:"C",wd:3,dia:"Qua",nome:"Costas e bíceps",tag:"Puxar",core:1,main:[["latPull",3,"10",90],["chestRow",3,"10",90],["dbRow",3,"10",75],["facePull",3,"15",60],["dbCurl",3,"10",60],["hammer",2,"12",60]]},
-  {id:"D",wd:4,dia:"Qui",nome:"Posterior e glúteo",tag:"Pernas",core:2,main:[["hipThrust",4,"8–10",120],["lyingCurl",3,"10–12",75],["seatedCurl",3,"12",60],["backExt",3,"12",60],["abductor",3,"15",45],["lpCalf",3,"15",45]]},
-  {id:"E",wd:5,dia:"Sex",nome:"Superiores completo",tag:"Full upper",core:1,main:[["cableRow",3,"10",90],["incMach",3,"10",90],["neutralPull",3,"10",90],["cableLat",3,"12",60],["dbCurl",3,"12",45],["rope",3,"12",45]]}
+  {id:"A",wd:1,dia:"Seg",nome:"Peito, ombro e tríceps",tag:"Empurrar",mob:"up",core:1,main:[["incDb",3,"8–10",90],["machBench",3,"10–12",90],["machShoulder",3,"10",90],["latRaise",3,"12–15",60],["rope",3,"12",60]]},
+  {id:"B",wd:2,dia:"Ter",nome:"Pernas · quadríceps",tag:"Pernas",mob:"low",core:2,main:[["legPress",4,"10",120],["split",3,"8/perna",90],["legExt",3,"12–15",60],["adductor",3,"12",60],["seatedCalf",3,"15",45]]},
+  {id:"C",wd:3,dia:"Qua",nome:"Costas e bíceps",tag:"Puxar",mob:"up",core:3,main:[["latPull",3,"10",90],["chestRow",3,"10",90],["dbRow",3,"10",75],["facePull",3,"15",60],["dbCurl",3,"10",60],["hammer",2,"12",60]]},
+  {id:"D",wd:4,dia:"Qui",nome:"Posterior e glúteo",tag:"Pernas",mob:"low",core:1,main:[["hipThrust",4,"8–10",120],["lyingCurl",3,"10–12",75],["seatedCurl",3,"12",60],["backExt",3,"12",60],["abductor",3,"15",45],["lpCalf",3,"15",45]]},
+  {id:"E",wd:5,dia:"Sex",nome:"Superiores completo",tag:"Full upper",mob:"up",core:2,main:[["cableRow",3,"10",90],["incMach",3,"10",90],["neutralPull",3,"10",90],["cableLat",3,"12",60],["dbCurl",3,"12",45],["rope",3,"12",45]]}
 ];
 
 /* Orientação padrão de cada exercício (editável no app) */
 const NOTES = {
   cat:"Leve e sem dor, amplitude controlada", hipflex:"Leve, sem arquear a lombar", openbook:"Devagar, gire as costas, não a lombar", hip9090:"Leve e sem dor, tronco alto",
   curlup:"Segure 8 s, lombar parada", sideplank:"Quadril alto, respiração normal", birddog:"Lento, sem girar o quadril",
-  suitcase:"Peso que dê para andar sem inclinar", pallof:"Resista à rotação, 2 s de pausa", deadbug:"Lombar colada no chão o tempo todo",
+  suitcase:"Peso que dê para andar sem inclinar", pallof:"Resista à rotação, 2 s de pausa", deadbug:"Solte o ar ao estender, lombar colada",
+  breath90:"Solte todo o ar, sem prender", heelslide:"Força leve na barriga, pelve parada", bearhold:"Joelhos a 2 cm do chão, respire",
+  bridgemarch:"Quadril nivelado, troque devagar", hollowmod:"Pare se a lombar descolar",
   incDb:"Carga pesada, parar 1–2 reps antes da falha", machBench:"Carga moderada, 3 s na descida", machShoulder:"Carga moderada, costas no encosto",
   latRaise:"Carga leve, execução lenta", rope:"Última série até a falha",
   legPress:"Carga pesada, quadril sem descolar do banco", split:"Carga moderada, descida controlada", legExt:"Carga moderada, 1 s de pausa no topo",
@@ -76,13 +91,62 @@ function defaultPlan(){
   const it = (sec) => ([k,n,alvo,rest]) => ({k, sets:n, alvo, rest, note: NOTES[k]||"", sec});
   return DAYS.map(d => ({
     id:d.id, wd:d.wd, dia:d.dia, nome:d.nome, tag:d.tag,
-    items:[...MOB.map(it("mob")), ...CORE[d.core].map(it("core")), ...d.main.map(it("main")), it("cardio")(["cardio",1,"10 min",0])]
+    items:[...MOB[d.mob].map(it("mob")), ...CORE[d.core].map(it("core")), ...d.main.map(it("main")), it("cardio")(["cardio",1,"10 min",0])]
   }));
+}
+/* Troca só a mobilidade e o core de uma rotina salva pelos padrões atuais; musculação e cardio ficam como estão */
+function refreshMobCore(day){
+  const d = DAYS.find(x => x.id === day.id); if (!d) return false;
+  const fresh = defaultPlan().find(x => x.id === d.id);
+  const keep = day.items.filter(i => i.sec !== "mob" && i.sec !== "core");
+  day.items = [...fresh.items.filter(i => i.sec === "mob" || i.sec === "core"), ...keep];
+  return true;
 }
 
 /* Animações próprias (traço branco, CSS) para exercícios sem ilustração aberta */
 const SVG_HEAD = (vb) => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">`;
 const CUSTOM_SVG = {
+  breath90: SVG_HEAD("50 240 440 220") +
+    '<path d="M40 422H472" stroke-width="3" opacity=".25"/>' +
+    '<path d="M372 304H470V422" stroke-width="3" opacity=".35"/>' +
+    '<circle cx="104" cy="394" r="26" stroke-width="9"/>' +
+    '<path d="M140 398L296 398" stroke-width="22"/>' +
+    '<path d="M164 400L210 414L262 410" stroke-width="10"/>' +
+    '<path d="M296 396L306 296L414 296" stroke-width="13"/>' +
+    '<g class="cs-br"><path d="M196 382Q236 350 276 382" stroke-width="8"/></g>' +
+    '<g class="cs-air"><path d="M86 352q-12-10 0-20M70 356q-16-14 0-30" stroke-width="5"/></g>' +
+    '</svg>',
+  heelslide: SVG_HEAD("50 240 440 220") +
+    '<path d="M40 422H472" stroke-width="3" opacity=".25"/>' +
+    '<circle cx="104" cy="394" r="26" stroke-width="9"/>' +
+    '<path d="M140 398L290 398" stroke-width="22"/>' +
+    '<path d="M164 400L210 414L262 410" stroke-width="10"/>' +
+    '<path d="M290 398L350 326L410 412" stroke-width="13" opacity=".55"/>' +
+    '<g class="cs-pa"><path d="M290 398L346 330L404 412" stroke-width="13"/></g>' +
+    '<g class="cs-pb"><path d="M290 398L384 404L470 410" stroke-width="13"/></g>' +
+    '</svg>',
+  bearhold: SVG_HEAD("60 220 420 230") +
+    '<path d="M40 424H472" stroke-width="3" opacity=".25"/>' +
+    '<circle cx="128" cy="292" r="26" stroke-width="9"/>' +
+    '<path d="M166 306L332 306" stroke-width="22"/>' +
+    '<path d="M172 310L172 422" stroke-width="10"/>' +
+    '<path d="M332 310L336 404L430 418" stroke-width="13"/>' +
+    '<g class="cs-gap"><path d="M318 414H354M318 424H354" stroke-width="4"/></g>' +
+    '</svg>',
+  bridgemarch: SVG_HEAD("50 200 440 260") +
+    '<path d="M40 424H472" stroke-width="3" opacity=".25"/>' +
+    '<circle cx="104" cy="396" r="26" stroke-width="9"/>' +
+    '<path d="M140 402L292 334" stroke-width="22"/>' +
+    '<path d="M150 406L200 418L250 418" stroke-width="10"/>' +
+    '<path d="M292 334L376 304L398 422" stroke-width="13"/>' +
+    '<g class="cs-pa"><path d="M292 334L380 312L410 422" stroke-width="13" opacity=".6"/></g>' +
+    '<g class="cs-pb"><path d="M292 334L330 244L406 256" stroke-width="13"/></g>' +
+    '</svg>',
+  hollowmod: SVG_HEAD("60 230 430 220") +
+    '<path d="M40 424H472" stroke-width="3" opacity=".25"/>' +
+    '<path d="M300 404L356 330L438 346" stroke-width="13"/>' +
+    '<g class="cs-ho"><path d="M300 404L186 386" stroke-width="22"/><circle cx="146" cy="366" r="26" stroke-width="9"/><path d="M186 386L262 352" stroke-width="10"/></g>' +
+    '</svg>',
   curlup: SVG_HEAD("50 250 440 210") +
     '<path d="M40 420H472" stroke-width="3" opacity=".25"/>' +
     '<path d="M268 386L346 304L410 392" stroke-width="13"/><path d="M268 386L466 396" stroke-width="13"/>' +

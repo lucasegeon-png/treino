@@ -440,3 +440,13 @@ body.inwk .restbox.run,body.inwk .restbox.end{transform:translate(-50%,0);visibi
 .subrow .gr{font-size:12.5px;color:var(--mut);margin-top:2px}
 .subrow>svg.i{width:18px;height:18px;color:var(--mut);flex:none}
 .subrow:active{transform:scale(.98)}
+/* core profundo: respiração, prancha urso, hollow */
+.cs-br,.cs-air,.cs-gap,.cs-ho{transform-box:view-box}
+.cs-br{transform-origin:236px 382px;animation:br 6s ease-in-out infinite}
+@keyframes br{0%,8%{transform:scaleY(.25)}40%,48%{transform:scaleY(1)}92%,100%{transform:scaleY(.25)}}
+.cs-air{opacity:0;animation:air 6s ease-in-out infinite}
+@keyframes air{0%,48%{opacity:0}60%,84%{opacity:.8}96%,100%{opacity:0}}
+.cs-gap{animation:gap 2.4s ease-in-out infinite}
+@keyframes gap{0%,100%{opacity:.25}50%{opacity:.9}}
+.cs-ho{transform-origin:300px 404px;animation:ho 4s ease-in-out infinite}
+@keyframes ho{0%,100%{transform:rotate(0)}50%{transform:rotate(3deg)}}

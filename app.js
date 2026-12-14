@@ -21,7 +21,7 @@ const KEY = "treino.v1";
 let DB = { sessions: [], active: null };
 try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && Array.isArray(v.sessions)) DB = v; } catch(e){}
 DB.links = DB.links || {}; DB.custom = DB.custom || {}; DB.tips = DB.tips || {};
-if (!Array.isArray(DB.plan) || !DB.plan.length) DB.plan = defaultPlan();
+if (!Array.isArray(DB.plan) || !DB.plan.length){ DB.plan = defaultPlan(); DB.planRev = PLAN_REV; }
 let saveT = null;
 function save(now){
   clearTimeout(saveT);
@@ -48,7 +48,7 @@ const GIF_BASE = "https://www.gifdotreino.com/";
 const gifUrl = p => { const [f, ...n] = p.split("/"); return GIF_BASE + "Exercicios/" + encodeURIComponent(f) + "/" + encodeURIComponent(n.join("/")) + ".gif"; };
 const thumbUrl = p => GIF_BASE + "thumbnails/" + encodeURIComponent(p.split("/").slice(1).join("/")) + ".png";
 const FOLDER_GRP = {"Peitoral":"Peito","Costas":"Costas","Trapézio":"Costas","Ombros":"Ombros","Bíceps":"Braços","Tríceps":"Braços","Antebraços":"Braços","Pernas":"Pernas","Glúteos":"Pernas","Panturrilhas":"Pernas","Eretor Lombar":"Core","Mobilidade":"Mobilidade","Cardio":"Cardio"};
-const BASE_GRP = {incDb:"Peito",machBench:"Peito",incMach:"Peito",latPull:"Costas",chestRow:"Costas",dbRow:"Costas",cableRow:"Costas",neutralPull:"Costas",facePull:"Ombros",machShoulder:"Ombros",latRaise:"Ombros",cableLat:"Ombros",rope:"Braços",dbCurl:"Braços",hammer:"Braços",legPress:"Pernas",split:"Pernas",legExt:"Pernas",adductor:"Pernas",seatedCurl:"Pernas",lyingCurl:"Pernas",hipThrust:"Pernas",abductor:"Pernas",seatedCalf:"Pernas",lpCalf:"Pernas",backExt:"Core",curlup:"Core",sideplank:"Core",birddog:"Core",suitcase:"Core",pallof:"Core",deadbug:"Core",cardio:"Cardio"};
+const BASE_GRP = {incDb:"Peito",machBench:"Peito",incMach:"Peito",latPull:"Costas",chestRow:"Costas",dbRow:"Costas",cableRow:"Costas",neutralPull:"Costas",facePull:"Ombros",machShoulder:"Ombros",latRaise:"Ombros",cableLat:"Ombros",rope:"Braços",dbCurl:"Braços",hammer:"Braços",legPress:"Pernas",split:"Pernas",legExt:"Pernas",adductor:"Pernas",seatedCurl:"Pernas",lyingCurl:"Pernas",hipThrust:"Pernas",abductor:"Pernas",seatedCalf:"Pernas",lpCalf:"Pernas",backExt:"Core",curlup:"Core",sideplank:"Core",birddog:"Core",suitcase:"Core",pallof:"Core",deadbug:"Core",breath90:"Core",heelslide:"Core",bearhold:"Core",bridgemarch:"Core",hollowmod:"Core",cardio:"Cardio"};
 const typeForFolder = f => f==="Cardio" ? "k" : f==="Mobilidade" ? "r" : "w";
 const exCache = {};
 function getEx(k){
@@ -273,7 +273,7 @@ function vHome(){
 }
 
 /* ================= EDITOR DE ROTINA ================= */
-const SECS = {mob:["Mobilidade","activity"],core:["Core · lombar","zap"],main:["Musculação","dumbbell"],cardio:["Cardio","flame"]};
+const SECS = {mob:["Mobilidade","activity"],core:["Core profundo","zap"],main:["Musculação","dumbbell"],cardio:["Cardio","flame"]};
 const SEC_ORDER = ["mob","core","main","cardio"];
 function vEdit(){
   const d = planDay(editDay);
@@ -560,7 +560,7 @@ function exMenu(ei){
   });
 }
 /* ================= substituir exercício: mesmo grupo muscular ================= */
-const ALVO = {incDb:"Peito",machBench:"Peito",incMach:"Peito",machShoulder:"Deltoide anterior",latRaise:"Deltoide lateral",cableLat:"Deltoide lateral",facePull:"Deltoide posterior",rope:"Tríceps",dbCurl:"Bíceps",hammer:"Bíceps",legPress:"Quadríceps",split:"Quadríceps",legExt:"Quadríceps",adductor:"Adutores",abductor:"Glúteo médio",hipThrust:"Glúteos",lyingCurl:"Posteriores de coxa",seatedCurl:"Posteriores de coxa",seatedCalf:"Panturrilhas",lpCalf:"Panturrilhas",latPull:"Costas",neutralPull:"Costas",chestRow:"Costas",dbRow:"Costas",cableRow:"Costas",backExt:"Eretores da lombar",curlup:"Core",deadbug:"Core",sideplank:"Core",birddog:"Core",pallof:"Core",suitcase:"Core",cat:"Mobilidade",hipflex:"Mobilidade",openbook:"Mobilidade",hip9090:"Mobilidade",cardio:"Cardio"};
+const ALVO = {incDb:"Peito",machBench:"Peito",incMach:"Peito",machShoulder:"Deltoide anterior",latRaise:"Deltoide lateral",cableLat:"Deltoide lateral",facePull:"Deltoide posterior",rope:"Tríceps",dbCurl:"Bíceps",hammer:"Bíceps",legPress:"Quadríceps",split:"Quadríceps",legExt:"Quadríceps",adductor:"Adutores",abductor:"Glúteo médio",hipThrust:"Glúteos",lyingCurl:"Posteriores de coxa",seatedCurl:"Posteriores de coxa",seatedCalf:"Panturrilhas",lpCalf:"Panturrilhas",latPull:"Costas",neutralPull:"Costas",chestRow:"Costas",dbRow:"Costas",cableRow:"Costas",backExt:"Eretores da lombar",curlup:"Core",deadbug:"Core",sideplank:"Core",birddog:"Core",pallof:"Core",suitcase:"Core",breath90:"Core",heelslide:"Core",bearhold:"Core",bridgemarch:"Core",hollowmod:"Core",cat:"Mobilidade",hipflex:"Mobilidade",openbook:"Mobilidade",hip9090:"Mobilidade",cardio:"Cardio"};
 const STRENGTH = new Set(["Peitoral","Costas","Ombros","Trapézio","Bíceps","Tríceps","Antebraços","Pernas","Glúteos","Panturrilhas","Eretor Lombar"]);
 const alvoCache = {};
 function alvoOf(k){
@@ -1026,6 +1026,16 @@ if (DB.active){ tab = "workout"; try { history.pushState({k:"view"}, ""); } catc
 render();
 if (launch === "today" && !DB.active){ const d = todayPlan(); if (d) startWorkout(d.id); else toast("Hoje não há rotina marcada"); }
 else if (!DB.profile && !DB.active) setTimeout(() => profileSheet(true), 450);
+else if ((DB.planRev||0) < PLAN_REV && !DB.active) setTimeout(offerPlanUpdate, 600);
+
+/* rotina nova de mobilidade e core: pergunta uma vez antes de mexer nas rotinas salvas */
+async function offerPlanUpdate(){
+  if (DB.active || document.querySelector(".ov")) return;
+  const ok = await ask("Atualizar a mobilidade e o core das 5 rotinas com o novo bloco de core profundo? A musculação, o cardio e o histórico não mudam.", "Atualizar", true);
+  DB.planRev = PLAN_REV;
+  if (ok){ let n = 0; DB.plan.forEach(d => { if (refreshMobCore(d)) n++; }); save(true); renderKeep(); toast(n ? `${n} rotinas atualizadas` : "Nenhuma rotina original encontrada"); }
+  else { save(true); toast("Rotinas mantidas como estavam"); }
+}
 
 /* ================= PWA: service worker + atualização ================= */
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")){

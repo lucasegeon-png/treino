@@ -38,7 +38,7 @@ function themePref(){ try { return localStorage.getItem(THEME_KEY) || "auto"; } 
 function applyTheme(){
   const p = themePref(), dark = p === "dark" || (p === "auto" && mqDark.matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
-  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? "#121512" : "#faf6f0";
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? "#121713" : "#f5f4ef";
 }
 function setTheme(p){ try { localStorage.setItem(THEME_KEY, p); } catch(e){} applyTheme(); }
 applyTheme(); try { mqDark.addEventListener("change", applyTheme); } catch(e){}
@@ -209,7 +209,7 @@ function render(){
   if (tab === "edit" && !planDay(editDay)) tab = "home";
   document.body.classList.toggle("inwk", tab === "workout");
   document.body.classList.toggle("inedit", tab === "edit" || (tab === "lib" && !!picker));
-  const html = tab==="workout" ? vWorkout() : tab==="lib" ? vLib() : tab==="perfil" ? vPerfil() : tab==="edit" ? vEdit() : vHome();
+  const html = tab==="workout" ? vWorkout() : tab==="lib" ? vLib() : tab==="perfil" ? vPerfil(false) : tab==="evolucao" ? vPerfil(true) : tab==="edit" ? vEdit() : vHome();
   $("#app").innerHTML = `<div class="screen">${html}</div>`;
   document.querySelectorAll(".tabs [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
   const fab = $(".tabs .fab"); if (fab){ fab.classList.toggle("live", !!DB.active); fab.querySelector("b").textContent = DB.active ? "EM CURSO" : "TREINAR"; }
@@ -241,32 +241,33 @@ function vHome(){
   const st = streak(), today = todayPlan();
   let x = appbar("Início / Treinos");
   x += `<div class="greet"><div><div class="eyebrow">Foco total</div><h1 class="title">${greet}${uname() ? `,<br>${esc(uname())}!` : "!"} 👋</h1></div>${st ? `<div class="pill-ter">${I("flame")}${st} ${st===1?"treino seguido":"treinos seguidos"}</div>` : ""}</div>`;
-  x += `<div class="stats3">
+  let weekly = `<div class="stats3">
     <div class="stat"><div class="lbl">${I("calendar-days")}Treinos</div><b class="num"><span data-count="${wk.length}">${wk.length}</span><small>/${Math.max(DB.plan.filter(d => d.wd !== "").length, 1)}</small></b><div class="bar"><i style="width:${Math.min(100,wk.length/Math.max(DB.plan.filter(d => d.wd !== "").length,1)*100)}%"></i></div></div>
     <div class="stat"><div class="lbl">${I("weight")}Volume</div><b class="num"><span data-count="${vol/1000}" data-dec="1">${fmtN(vol/1000)}</span><small> t</small></b><div class="sub">${pvol ? `${vol>=pvol?"+":""}${fmtN((vol-pvol)/1000)} t vs sem. ant.` : "nesta semana"}</div></div>
     <div class="stat"><div class="lbl">${I("clock")}Tempo</div><b class="num">${Math.floor(secs/3600)}h${String(Math.round(secs%3600/60)).padStart(2,"0")}</b><div class="sub">${wk.length ? `média ${Math.round(secs/60/wk.length)} min` : "nesta semana"}</div></div></div>`;
   const doneDays = new Set(DB.sessions.map(s => dayKey(s.start))), tk = dayKey(Date.now());
-  x += `<div class="week tap" data-go="perfil">${WD.map((l,i) => { const t = addDays(ws,i), d = doneDays.has(t); return `<div class="wd${d?" done":""}${t===tk?" today":""}${i>4?" we":""}"><span>${l}</span><i>${d?I("check"):new Date(t).getDate()}</i></div>`; }).join("")}</div>`;
+  weekly += `<div class="week tap" data-go="evolucao">${WD.map((l,i) => { const t = addDays(ws,i), d = doneDays.has(t); return `<div class="wd${d?" done":""}${t===tk?" today":""}${i>4?" we":""}"><span>${l}</span><i>${d?I("check"):new Date(t).getDate()}</i></div>`; }).join("")}</div>`;
   if (DB.active){ const d = planDay(DB.active.day) || {nome:"Treino"}; x += `<div class="live tap" data-go="workout"><div class="pulse"></div><div class="grow"><b class="hd">Treino em andamento</b><div class="sub">${esc(DB.active.nome||d.nome)} · <span class="num" data-live>${fmtT((Date.now()-DB.active.start)/1000)}</span></div></div><span class="btn green sm">Continuar</span></div>`; }
-  x += `<div class="h2">Minhas rotinas <span class="cnt">${DB.plan.length} ativas</span></div><div class="stagger">`;
+  let hero = "", others = "";
   const order = [...DB.plan].sort((a,b) => (a===today?-1:b===today?1:0));
   order.forEach(d => {
     const last = DB.sessions.find(s => s.day === d.id);
     const main = d.items.filter(i => i.sec === "main"), nS = main.reduce((a,i) => a+i.sets, 0);
     const isT = d === today;
-    x += `<div class="card routine${isT?" today":""}">
-      <div class="row" style="gap:6px">${isT?`<span class="chip lab pri">Sugerido hoje</span>`:""}<span class="chip lab sec">${esc(d.tag||"Treino")}</span><span class="chip lab">${esc(d.dia||"")}</span><button class="icon-btn plain" style="margin-left:auto;width:32px;height:32px" data-edit="${d.id}" aria-label="Editar rotina">${I("ellipsis-vertical")}</button></div>
+    const routineHTML = `<div class="card routine${isT?" today":""}">
+      <div class="row" style="gap:6px">${isT?`<span class="chip lab pri">Treino de hoje</span>`:""}<span class="chip lab sec">${esc(d.tag||"Treino")}</span><span class="chip lab">${esc(d.dia||"")}</span><button class="icon-btn plain" style="margin-left:auto;width:32px;height:32px" data-edit="${d.id}" aria-label="Editar rotina">${I("ellipsis-vertical")}</button></div>
       <div class="nm">${esc(d.nome)}</div>
       <div class="meta">${I("rotate-ccw")}${last ? `Última execução: ${fmtD(last.start)} · ${Math.round(((last.end||last.start)-last.start)/60000)} min · ${fmtN((last.vol||0),0)} kg` : "Ainda não executado"}</div>
       <div class="chips">${main.map(i => `<span class="chip">${esc(getEx(i.k).n)}</span>`).join("")}</div>
-      <div class="foot"><span class="sub">${main.length} exercícios · ~${nS} séries</span><button class="btn ${isT?"":"ghost"} sm up" data-start="${d.id}">${I("play")} Iniciar rotina</button></div></div>`;
+      <div class="foot"><span class="sub">${main.length} exercícios · ~${nS} séries</span><button class="btn ${isT?"":"ghost"} sm up" data-start="${d.id}">${I("play")} ${isT?"Iniciar treino":"Iniciar rotina"}</button></div></div>`;
+    if (isT) hero = routineHTML; else others += routineHTML;
   });
-  x += `</div><button class="btn ghost full" style="margin-top:12px" id="newday">${I("plus")} Nova rotina</button>`;
+  x += hero + weekly + `<div class="h2">Minhas rotinas <span class="cnt">${DB.plan.length} ativas</span></div><div class="stagger">${others}</div><button class="btn ghost full" style="margin-top:12px" id="newday">${I("plus")} Nova rotina</button>`;
   const ls = DB.sessions[0];
   if (ls){
     const prs = ls.ex.reduce((a,e) => a + e.sets.filter(s => s.pr).length + (e.workPR?1:0), 0);
     x += `<div class="h2">Último treino concluído <span class="act" style="color:var(--mut);font-weight:500">${fmtD(ls.start)}</span></div>
-    <div class="card row tap" data-go="perfil"><div class="logo" style="background:var(--secSoft);color:var(--sec);width:44px;height:44px;border-radius:12px">${I("check")}</div><div class="grow"><b class="hd">${esc(ls.nome || (planDay(ls.day)||{}).nome || "Treino")}</b><div class="sub">${Math.round(((ls.end||ls.start)-ls.start)/60000)} min · ${ls.ex.reduce((a,e)=>a+e.sets.length,0)} séries</div></div>${prs?`<span class="pill-ter">${I("trophy")}${prs} PR${prs>1?"s":""}</span>`:""}</div>`;
+    <div class="card row tap" data-go="evolucao"><div class="logo" style="background:var(--secSoft);color:var(--sec);width:44px;height:44px;border-radius:12px">${I("check")}</div><div class="grow"><b class="hd">${esc(ls.nome || (planDay(ls.day)||{}).nome || "Treino")}</b><div class="sub">${Math.round(((ls.end||ls.start)-ls.start)/60000)} min · ${ls.ex.reduce((a,e)=>a+e.sets.length,0)} séries</div></div>${prs?`<span class="pill-ter">${I("trophy")}${prs} PR${prs>1?"s":""}</span>`:""}</div>`;
   }
   x += `<div class="foot">GIFs: <a href="https://www.gifdotreino.com/" target="_blank" rel="noopener">Gif do Treino</a> (carregados do site deles) · Ilustrações extras: <a href="https://github.com/bryllim/workout-guide" target="_blank" rel="noopener">Workout Guide</a> (CC BY-SA 4.0)<br>Pare e procure a fisioterapeuta se a dor descer para a perna ou houver formigamento.</div>`;
   return x;
@@ -436,15 +437,15 @@ function exCard(e, ei){
     <div class="grow"><div class="ex-name">${esc(X.n)}</div><div class="ex-best">${best}</div><div class="ex-best">${e.sets.length} × ${esc(e.alvo)}${e.rest?` · descanso ${e.rest}s`:""}</div></div>
     <button class="icon-btn plain" data-exmenu="${ei}" aria-label="Opções">${I("ellipsis-vertical")}</button></div>
     <button class="note${e.note?"":" empty"}" data-note="${ei}">${I("target")}<span class="grow">${esc(e.note || "Adicionar orientação (ex.: carga leve, execução lenta)")}</span>${I("pencil")}</button>
-    <div class="sets"><div class="set head ${cols.length===2?"c2":"c1"}"><span>Set</span><span>Anterior</span>${cols.map(c=>`<span>${COLN[c]}</span>`).join("")}<span>Check</span></div>`;
+    <div class="sets"><div class="set head ${cols.length===2?"c2":"c1"}"><span>Série</span><span>Anterior</span>${cols.map(c=>`<span>${COLN[c]}</span>`).join("")}<span>Feito</span></div>`;
   e.sets.forEach((st, si) => {
     const p = prev && prev[si];
     h += `<div class="set ${cols.length===2?"c2":"c1"}${st.done?" done":""}${si===curIdx?" cur":""}${st.w?" wu":""}" data-row="${ei}:${si}"><span class="n" data-wu="${ei}:${si}" role="button" aria-label="${st.w?"Série de aquecimento: toque para tornar normal":"Toque para marcar como aquecimento"}">${st.w?"A":si+1}</span><button class="prev" data-fill="${ei}:${si}">${esc(prevText(X.t,p))}</button>`;
     cols.forEach(c => {
       const im = (c==="kg"||c==="min") ? "decimal" : "numeric", timed = c==="sec"||c==="min";
-      h += `<div class="inwrap"><input class="num${st.s&&!st.done?" sug":""}" inputmode="${im}" data-in="${ei}:${si}:${c}" value="${esc(st[c])}" placeholder="0">${timed?`<button class="sw" data-sw="${ei}:${si}:${c}" aria-label="Cronômetro">${I("timer")}</button>`:""}</div>`;
+      h += `<div class="inwrap"><input aria-label="${esc(COLN[c])}, série ${si+1}" class="num${st.s&&!st.done?" sug":""}" inputmode="${im}" data-in="${ei}:${si}:${c}" value="${esc(st[c])}" placeholder="0">${timed?`<button class="sw" data-sw="${ei}:${si}:${c}" aria-label="Cronômetro">${I("timer")}</button>`:""}</div>`;
     });
-    h += `<button class="chk" data-chk="${ei}:${si}" aria-label="Concluir série">${I("check")}</button>`;
+    h += `<button class="chk" data-chk="${ei}:${si}" aria-label="${st.done?"Desmarcar série":"Concluir série"}" aria-pressed="${st.done}">${I("check")}</button>`;
     if (st.pr) h += `<span class="chip lab ter prchip">${I("trophy")} PR carga!</span>`;
     h += `</div>`;
   });
@@ -454,7 +455,7 @@ function exCard(e, ei){
 }
 function vWorkout(){
   const A = DB.active, [a,b] = progress();
-  let h = `<div class="wk-top"><div class="row" style="gap:8px"><button class="icon-btn plain" data-go="home" aria-label="Voltar">${I("chevron-left")}</button><div class="logo" style="width:28px;height:28px">${I("dumbbell")}</div><div class="wk-title grow">Treinar / Workout ativo</div><span class="sub num">${a}/${b}</span></div>
+  let h = `<div class="wk-top"><div class="row" style="gap:8px"><button class="icon-btn plain" data-go="home" aria-label="Voltar">${I("chevron-left")}</button><div class="logo" style="width:28px;height:28px">${I("dumbbell")}</div><div class="wk-title grow">Treino ativo</div><span class="sub num">${a}/${b}</span></div>
     <div class="wk-card"><div class="grow"><div class="live-dot"><i></i>EM ANDAMENTO</div><div class="wk-name ell">${esc(A.nome || "Treino")}</div><div class="clock mono">${I("clock-3")}<span id="clock">${fmtT((Date.now()-A.start)/1000)}</span><button class="mrest" data-r="60" aria-label="Iniciar descanso de 60 segundos">${I("timer")} 60s</button></div></div><button class="btn green sm" id="finish">${I("check")} Concluir</button></div>
     <div class="prog"><i style="width:${b?100*a/b:0}%"></i></div></div>`;
   let cur = "";
@@ -660,7 +661,7 @@ async function finish(){
 /* ================= timer de descanso ================= */
 const rest = {end:0,total:0,iv:null,ended:false,name:""};
 /* barra fixa embaixo: aparece só durante o descanso e some quando ele acaba */
-document.body.insertAdjacentHTML("beforeend", `<div class="restbox" id="restbox" role="timer" aria-live="polite"><div class="row" style="gap:10px"><div class="ic">${I("timer")}</div><div class="grow"><div class="lbl" id="rlbl">Descanso</div><div class="rt mono" id="rt">00:00</div></div><button class="rbtn" data-r="-15">−15</button><button class="rbtn" data-r="30">+30s</button><button class="rbtn" data-r="x">Pular</button></div><div class="restbar"><i id="rbar"></i></div></div>`);
+document.body.insertAdjacentHTML("beforeend", `<div class="restbox" id="restbox" role="timer" aria-live="polite"><div class="row" style="gap:10px"><div class="ic">${I("timer")}</div><div class="grow"><div class="lbl" id="rlbl">Descanso</div><div class="rt mono" id="rt">00:00</div></div><button class="rbtn" data-r="-15">−15</button><button class="rbtn" data-r="15">+15s</button><button class="rbtn" data-r="x">Pular</button></div><div class="restbar"><i id="rbar"></i></div></div>`);
 function startRest(sec, name){ rest.total = sec; rest.end = Date.now()+sec*1000; rest.ended = false; rest.name = name; clearInterval(rest.iv); rest.iv = setInterval(tickRest, 200); tickRest(); }
 function stopRest(){ clearInterval(rest.iv); rest.iv = null; rest.end = 0; rest.ended = false; tickRest(); }
 function tickRest(){
@@ -739,19 +740,23 @@ function info(k, extra){
 }
 
 /* ================= PERFIL & PROGRESSO ================= */
-function vPerfil(){
+function vPerfil(evolution = false){
   const total = DB.sessions.length, hours = DB.sessions.reduce((a,s) => a + ((s.end||s.start)-s.start), 0)/3.6e6;
   const prEvents = []; DB.sessions.forEach(s => s.ex.forEach(e => { e.sets.forEach(x => { if (x.pr) prEvents.push({k:e.k, d:s.start, tp:"PR carga", v:prevText(getEx(e.k).t, x)}); }); if (e.workPR) prEvents.push({k:e.k, d:s.start, tp:"PR trabalho", v:fmtN(e.work||workOf(e.k,e.sets),0)+" "+workUnit(e.k,e.sets)}); }));
-  let x = appbar("Perfil & estatísticas");
+  let x = appbar(evolution ? "Evolução" : "Perfil e configurações");
+  if (!evolution){
   x += `<div class="card" style="margin-top:16px"><div class="prof"><div class="av">${esc((uname() || "?").slice(0,1).toUpperCase())}</div><div class="grow"><button class="nm" data-editprof>${esc(uname() || "Seu nome")}${I("pencil")}</button><div class="lv">● ${streak()} ${streak()===1?"treino seguido":"treinos seguidos"}</div><div class="sub" style="margin-top:4px">${I("zap","")} ${esc((DB.profile && DB.profile.goal) || "Defina seu objetivo")}</div></div></div>
     <div class="pstats"><div><b class="num" data-count="${total}">${total}</b><span>TREINOS</span></div><div><b class="num" data-count="${Math.round(hours)}">${fmtN(hours,0)}</b><span>HORAS</span></div><div><b class="num" data-count="${prEvents.length}">${prEvents.length}</b><span>RECORDES</span></div></div></div>`;
   const tp = themePref();
-  x += `<div class="card" style="margin-top:12px"><div class="lbl" style="margin-bottom:10px">Aparência</div><div class="seg">${[["auto","smartphone","Automático"],["light","sun","Claro"],["dark","moon","Escuro"]].map(([v,ic,l]) => `<button data-theme-set="${v}" class="${tp===v?"on":""}">${l}</button>`).join("")}</div></div>`;
+  x += `<div class="card" style="margin-top:12px"><div class="lbl" style="margin-bottom:10px">Aparência</div><div class="seg">${[["auto","smartphone","Automático"],["light","sun","Claro"],["dark","moon","Escuro"]].map(([v,ic,l]) => `<button data-theme-set="${v}" class="${tp===v?"on":""}" aria-pressed="${tp===v}">${l}</button>`).join("")}</div></div>`;
+  }
+  if (evolution){
+  x += `<h1 class="title page-title">Sua evolução</h1><p class="sub">Acompanhe seu progresso, série por série.</p>`;
   // 1RM estimado
   const wKeys = [...new Set(DB.sessions.flatMap(s => s.ex.map(e => e.k)))].filter(k => getEx(k).t === "w" && bestFor(k,null).e1 > 0);
   if (wKeys.length){
     if (!wKeys.includes(prSel)) prSel = wKeys[0];
-    const pts = []; [...DB.sessions].reverse().forEach(s => { const e = s.ex.find(q => q.k === prSel); if (!e) return; let v = 0; e.sets.forEach(st => { if (!st.w) v = Math.max(v, e1rm(num(st.kg)||0, num(st.reps)||0)); }); if (v) pts.push({d:s.start, v}); });
+    const pts = []; [...DB.sessions].reverse().forEach(s => { const e = s.ex.find(q => q.k === prSel); if (!e) return; let v = 0; e.sets.forEach(st => { if (st.done && !st.w) v = Math.max(v, e1rm(num(st.kg)||0, num(st.reps)||0)); }); if (v) pts.push({d:s.start, v}); });
     const last = pts[pts.length-1], first = pts[0], best = Math.max(...pts.map(p => p.v));
     x += `<div class="h2">${I("trending-up")} 1RM estimado <span class="cnt" style="margin-left:auto">Epley</span></div>
     <div class="hscroll" style="margin-top:0">${wKeys.map(k => `<button class="fchip${k===prSel?" on":""}" data-prsel="${esc(k)}">${esc(getEx(k).n)}</button>`).join("")}</div>
@@ -760,7 +765,7 @@ function vPerfil(){
   }
   // volume semanal por grupo
   const ws = weekStart(), grp = {};
-  DB.sessions.filter(s => s.start >= ws).forEach(s => s.ex.forEach(e => { const g = grpOf(e.k); grp[g] = (grp[g]||0) + e.sets.filter(q => !q.w).length; }));
+  DB.sessions.filter(s => s.start >= ws).forEach(s => s.ex.forEach(e => { const g = grpOf(e.k); grp[g] = (grp[g]||0) + e.sets.filter(q => q.done && !q.w).length; }));
   const G = [["Peito",10,20],["Costas",10,20],["Pernas",12,22],["Ombros",8,16],["Braços",8,16],["Core",6,15]];
   x += `<div class="h2">${I("chart-column")} Volume semanal <span class="act" style="color:var(--sec)">${Object.values(grp).reduce((a,b)=>a+b,0)} séries</span></div><div class="card">${G.map(([g,lo,hi]) => { const v = grp[g]||0, pct = Math.min(100, v/hi*100), col = v>=lo ? "var(--sec)" : v>0 ? "var(--pri)" : "var(--card3)"; return `<div class="vgrp"><div class="row"><span class="grow">${g}</span><b style="color:${v>=lo?"var(--sec)":"var(--txt)"}">${v} séries</b><span class="sub">(meta ${lo}–${hi})</span></div><div class="bar"><i style="width:${pct}%;background:${col}"></i></div></div>`; }).join("")}</div>`;
   // hall de recordes
@@ -769,8 +774,11 @@ function vPerfil(){
     x += `<div class="h2">${I("medal")} Hall de recordes</div><div class="stagger">${prEvents.slice(0,6).map(p => `<div class="card hall"><div class="thumb">${animHTML(p.k,false)}</div><div class="grow"><b class="hd ell" style="display:block">${esc(getEx(p.k).n)}</b><div class="sub">${fmtD(p.d)}</div></div><div><div class="v num">${esc(p.v)}</div><span class="chip lab ter">${p.tp}</span></div></div>`).join("")}</div>`;
   }
   x += vWeek();
+  }
+  if (!evolution){
   x += `<div class="h2">${I("download")} Backup</div><div class="card"><div class="sub" style="margin-bottom:12px">Os dados ficam só neste celular. Exporte de vez em quando (Drive ou WhatsApp). O backup inclui treinos, rotinas e exercícios criados.</div>
     <div class="row"><button class="btn ghost grow" id="exp">${I("download")} Exportar</button><label class="btn ghost grow" style="cursor:pointer">${I("upload")} Importar<input type="file" id="imp" accept="application/json,.json" hidden></label></div></div>`;
+  }
   return x;
 }
 function chartSVG(pts){
@@ -882,7 +890,7 @@ async function shareSession(s, prs, n){
   const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
   const rr = (X, Y, w, h, r, fill) => { x.beginPath(); x.moveTo(X+r, Y); x.arcTo(X+w, Y, X+w, Y+h, r); x.arcTo(X+w, Y+h, X, Y+h, r); x.arcTo(X, Y+h, X, Y, r); x.arcTo(X, Y, X+w, Y, r); x.closePath(); x.fillStyle = fill; x.fill(); };
   const HD = "Literata, Georgia, serif", UI = '"Nunito Sans", system-ui, sans-serif';
-  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#faf6f0"); g.addColorStop(1, "#efe5d3"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#f5f4ef"); g.addColorStop(1, "#efe5d3"); x.fillStyle = g; x.fillRect(0, 0, W, H);
   x.fillStyle = "rgba(196,166,106,.20)"; x.beginPath(); x.arc(W-120, 120, 300, 0, Math.PI*2); x.fill();
   x.fillStyle = "rgba(74,124,89,.10)"; x.beginPath(); x.arc(80, H-60, 260, 0, Math.PI*2); x.fill();
   rr(80, 90, 76, 76, 24, "#4a7c59"); x.fillStyle = "#fff"; x.font = `800 38px ${UI}`; x.textAlign = "center"; x.fillText("F", 118, 142); x.textAlign = "left";
@@ -985,7 +993,7 @@ $("#app").addEventListener("click", async ev => {
   if ((el = t.closest("[data-hw]"))){ histOff = +el.dataset.hw; return renderKeep(); }
   if ((el = t.closest("[data-del]"))){ const st = +el.dataset.del; if (await ask("Apagar este treino do histórico?", "Apagar")){ DB.sessions = DB.sessions.filter(s => s.start !== st); save(true); renderKeep(); } return; }
   if (t.closest("#exp")) return exportData();
-  if ((el = t.closest("[data-theme-set]"))){ setTheme(el.dataset.themeSet); haptic(6); document.querySelectorAll("[data-theme-set]").forEach(b => b.classList.toggle("on", b === el)); return; }
+  if ((el = t.closest("[data-theme-set]"))){ setTheme(el.dataset.themeSet); haptic(6); document.querySelectorAll("[data-theme-set]").forEach(b => { b.classList.toggle("on", b === el); b.setAttribute("aria-pressed", String(b === el)); }); return; }
   if (t.closest("[data-editprof]")) return profileSheet(false);
   if (t.closest("#newday")){ const id = "R" + Date.now().toString(36); DB.plan.push({id, wd:"", dia:"", nome:"Nova rotina", tag:"Treino", items:[]}); save(true); editDay = id; return go("edit"); }
   if (t.closest("#delday")){ const d = planDay(editDay); if (await ask(`Excluir a rotina ${d.nome}? O histórico continua salvo.`, "Excluir")){ DB.plan = DB.plan.filter(x => x !== d); save(true); go("home"); } return; }

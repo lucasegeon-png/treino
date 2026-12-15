@@ -1,16 +1,18 @@
 "use strict";
 // Rede primeiro (sempre a versão mais nova) com cache para funcionar offline.
-const VERSION = "fittrack-v11";
+const VERSION = "fittrack-v12";
 const GIFS = "fittrack-gifs";   // GIFs do gifdotreino.com guardados no aparelho conforme você usa
 const ASSETS = [
 "./",
 "index.html",
-"styles.css?v=11",
-"app.js?v=11",
-"data.js?v=11",
-"icons.js?v=11",
-"catalog.js?v=11",
+"styles.css?v=12",
+"app.js?v=12",
+"data.js?v=12",
+"icons.js?v=12",
+"catalog.js?v=12",
 "manifest.webmanifest",
+"art/gym.webp",
+"art/strength.webp",
 "fonts/nunitosans.woff2",
 "fonts/literata.woff2",
 "icons/apple-touch-icon.png",
